@@ -1,0 +1,112 @@
+name: mantralia
+description: Mantralia — un espacio para ti, una intención para tu día.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_local_notifications: ^22.3.1
+  flutter_localizations:
+    sdk: flutter
+  flutter_svg: ^2.3.0
+  http: ^1.6.0
+  flutter_timezone: ^5.1.1
+  shared_preferences: ^2.5.6
+  timezone: ^0.11.1
+
+dev_dependencies:
+  shared_preferences_platform_interface: ^2.4.2
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/explore/
+    - assets/icons/
+    - assets/brand/auth-apple.png
+    - assets/brand/auth-google.png
+    - assets/images/onboarding-threshold.webp
+    - assets/images/onboarding-moon.webp
+    - assets/images/onboarding-energy.webp
+    - assets/images/onboarding-topics.webp
+    - assets/images/splash-realidad.png
+    - assets/images/purpose-metaphysics.jpg
+    - assets/images/purpose-ikigai.jpg
+    - assets/images/purpose-guide.png
+    - assets/images/purpose-presence.jpg
+    - assets/images/purpose-close.jpg
+    - assets/fonts/Manrope-OFL.txt
+    - assets/fonts/BricolageGrotesque-OFL.txt
+    - assets/brand/mark-light.svg
+    - assets/brand/mark.svg
+    - assets/brand/welcome-mark.svg
+    - assets/images/welcome-bruma.webp
+    - assets/images/welcome-bosque.webp
+    - assets/images/today-presente.webp
+    - assets/images/welcome-landscape.webp
+    - assets/images/welcome-minute.webp
+    - assets/images/welcome-body.webp
+    - assets/images/welcome-opening.webp
+    - assets/images/welcome-seed.webp
+    - assets/images/welcome-notebook.webp
+    - assets/images/welcome-threshold.webp
+    - assets/images/AhuFw.png
+    - assets/images/Au9qO.png
+    - assets/images/CB3x4.png
+    - assets/images/EgI8v.png
+    - assets/images/FKsN7.png
+    - assets/images/I7cKSk.jpeg
+    - assets/images/IIhYU.png
+    - assets/images/J075f.png
+    - assets/images/KcL6N.png
+    - assets/images/KxJmn.png
+    - assets/images/LqvGQ.png
+    - assets/images/LvgXQ.jpg
+    - assets/images/MOqqk.png
+    - assets/images/MsSqK.jpg
+    - assets/images/Mtwhr.jpg
+    - assets/images/Mv7qy.png
+    - assets/images/O3Wb1.png
+    - assets/images/OZ1Q3.png
+    - assets/images/Ol1Km.jpg
+    - assets/images/PTcqU.png
+    - assets/images/RApgH.png
+    - assets/images/UIuuM.png
+    - assets/images/a5plBd.jpg
+    - assets/images/aA2FZ.jpg
+    - assets/images/ccHWG.png
+    - assets/images/d3cNyS.png
+    - assets/images/e5o0t.png
+    - assets/images/e7Oug.png
+    - assets/images/iWgjB.png
+    - assets/images/iyc57.jpg
+    - assets/images/kxleJ.png
+    - assets/images/o4YQUG.jpg
+    - assets/images/r58qAU.png
+    - assets/images/r9KOf.png
+    - assets/images/sls5V.jpg
+    - assets/images/snbc9.jpg
+    - assets/images/tAoeU.png
+    - assets/images/tO7Ob.jpg
+    - assets/images/vjxLG.png
+    - assets/images/w1qiz1.png
+    - assets/images/wdsu2.png
+    - assets/images/x5Pizz.png
+    - assets/images/xuTVw.png
+    - assets/images/xwYzs.png
+    - assets/images/y9jNd.png
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope.ttf
+    - family: Bricolage Grotesque
+      fonts:
+        - asset: assets/fonts/BricolageGrotesque.ttf

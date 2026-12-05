@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd -- "$(dirname -- "$0")/.."
+sdk_path="${MANTRALIA_FLUTTER_SDK:-/Users/alainherrera/.codex/runtimes/flutter-mantralia-3.47.7}"
+if [ ! -x "$sdk_path/bin/flutter" ]; then
+  printf '%s\n' 'Set MANTRALIA_FLUTTER_SDK to a Flutter 3.47.7 SDK installation.' >&2
+  exit 1
+fi
+exec "$sdk_path/bin/flutter" "$@"
