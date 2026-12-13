@@ -378,4 +378,13 @@ const Map<String, String> ptBr = {
   'Ya tienes un paso elegido.': 'Você já tem um passo escolhido.',
   'Añade algo que quieras hacer. Puede quedar sin fecha':
       'Adicione algo que você quer fazer. Pode ficar sem data.',
+  'Cultiva tu intención': 'Cultive sua intenção',
+  'Escribir mi petición': 'Escrever meu pedido',
+  'Visualizar mi intención': 'Visualizar minha intenção',
+  'Manifestación guiada': 'Manifestação guiada',
+  'Ver todas las prácticas': 'Ver todas as práticas',
+  'Tu recorrido,\na tu ritmo.': 'Seu percurso,\nno seu ritmo.',
+  'Explorar las siete experiencias': 'Explorar as sete experiências',
+  'Volver también\nes continuar.': 'Voltar também\né continuar.',
+  'Registros declarados por ti. No representan una puntuación de bienestar.': 'Registros informados por você. Não representam uma pontuação de bem-estar.',
 };

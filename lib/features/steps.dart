@@ -76,7 +76,7 @@ class _StepsContentState extends State<StepsContent> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: IconButton(
-                    tooltip: 'Volver a Hoy',
+                    tooltip: context.t('Volver a Hoy'),
                     onPressed: widget.onHome,
                     icon: _symbol('chevron-left'),
                   ),
@@ -148,13 +148,13 @@ class _StepsContentState extends State<StepsContent> {
                         child: TextButton(
                           style: TextButton.styleFrom(
                             side: isNotes == notes
-                                ? const BorderSide(color: Color(0xFF080C10))
+                                ? const BorderSide(color: inkButton)
                                 : BorderSide.none,
                             backgroundColor: isNotes == notes
                                 ? Colors.white
                                 : Colors.transparent,
                             foregroundColor: isNotes == notes
-                                ? const Color(0xFF080C10)
+                                ? inkButton
                                 : editorialMuted,
                             minimumSize: const Size(44, 44),
                             padding: const EdgeInsets.symmetric(

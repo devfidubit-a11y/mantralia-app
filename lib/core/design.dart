@@ -27,6 +27,12 @@ const editorialTint = Color(0xFFEAF1F8);
 const editorialPrimary = Color(0xFF193B3A);
 const editorialSelectionInk = Color(0xFF12406F);
 
+/// Tinta de acción sobre superficie blanca (botones e iconos de Hoy).
+const inkButton = Color(0xFF080C10);
+
+/// Superficie de un botón que vive encima de una tarjeta blanca.
+const buttonSurface = Color(0xFFF7F9FB);
+
 ThemeData mantraliaTheme() => ThemeData(
   useMaterial3: true,
   brightness: Brightness.light,
@@ -190,7 +196,7 @@ class PrimaryButton extends StatelessWidget {
                 color: light ? onAccent : Colors.white,
               ),
             )
-          : Text(text, textAlign: TextAlign.center),
+          : Text(context.t(text), textAlign: TextAlign.center),
     ),
   );
 }
@@ -206,7 +212,7 @@ class SecondaryButton extends StatelessWidget {
       minimumSize: const Size(44, 44),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
     ),
-    child: Text(text, textAlign: TextAlign.center),
+    child: Text(context.t(text), textAlign: TextAlign.center),
   );
 }
 

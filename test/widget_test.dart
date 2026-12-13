@@ -413,19 +413,24 @@ void main() {
       MantraliaApp(preferences: await preferences(), initialRoute: '/home'),
     );
     await tester.pumpAndSettle();
-    const ink = Color(0xFF080C10);
     for (final label in ['Meditar', 'Escribir', 'Actuar', 'Rituales']) {
       final style = tester
           .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, label))
           .style!;
-      expect(style.backgroundColor!.resolve({}), Colors.white, reason: label);
-      expect(style.foregroundColor!.resolve({}), ink, reason: label);
+      expect(style.backgroundColor!.resolve({}), buttonSurface, reason: label);
+      expect(style.foregroundColor!.resolve({}), inkButton, reason: label);
     }
+    // Anotar vive sobre una tarjeta blanca: necesita su propio relieve.
     final note = tester
         .widget<TextButton>(find.widgetWithText(TextButton, 'Anotar'))
         .style!;
-    expect(note.backgroundColor!.resolve({}), Colors.white);
-    expect(note.foregroundColor!.resolve({}), ink);
+    expect(note.backgroundColor!.resolve({}), buttonSurface);
+    expect(note.foregroundColor!.resolve({}), inkButton);
+    expect(
+      note.side!.resolve({})!.color,
+      editorialLine,
+      reason: 'el borde separa Anotar de la tarjeta blanca',
+    );
     final bar = find.byKey(const ValueKey('main-navigation'));
     final nav = tester.widget<Container>(bar).decoration! as BoxDecoration;
     expect(nav.color, isNot(editorialSelection));
@@ -949,6 +954,61 @@ class _RetryPreferences extends Preferences {
 }
 
 void _translationTests() {
+  // Regresión: ninguna pantalla principal debe quedar en español con pt-BR.
+  for (final route in [
+    '/home',
+    '/explore',
+    '/steps',
+    '/profile',
+    '/mood',
+    '/welcome/1',
+    '/plan',
+    '/progress',
+  ]) {
+    testWidgets('pt-BR: $route no deja frases en español', (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'language': 'pt',
+        'welcomeSeen': true,
+      });
+      final prefs = Preferences(await SharedPreferences.getInstance());
+      await tester.pumpWidget(
+        MantraliaApp(preferences: prefs, initialRoute: route),
+      );
+      await tester.pumpAndSettle();
+      final seen = <String>{};
+      for (final element in find.byType(Text).evaluate()) {
+        final data = (element.widget as Text).data;
+        if (data != null && data.trim().isNotEmpty) seen.add(data.trim());
+      }
+      for (final element in find.byType(Tooltip).evaluate()) {
+        final message = (element.widget as Tooltip).message;
+        if (message != null) seen.add(message);
+      }
+      // Marcas que solo aparecen en español y no en portugués.
+      const spanishOnly = [
+        'ción',
+        'ñ',
+        '¿',
+        '¡',
+        ' tus ',
+        ' tu ',
+        ' los ',
+        ' las ',
+        ' del ',
+      ];
+      final leftovers = seen
+          .where(
+            (text) => spanishOnly.any((m) => text.toLowerCase().contains(m)),
+          )
+          .toList();
+      expect(
+        leftovers,
+        isEmpty,
+        reason: 'quedan textos en español: $leftovers',
+      );
+    });
+  }
+
   testWidgets('Portugais traduit la barre et Hoy sans toucher aux données', (
     tester,
   ) async {

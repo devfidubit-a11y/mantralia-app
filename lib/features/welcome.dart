@@ -223,7 +223,7 @@ class WelcomeFrame extends StatelessWidget {
                                   Semantics(
                                     header: true,
                                     child: Text(
-                                      title,
+                                      context.t(title),
                                       textAlign: opening
                                           ? TextAlign.center
                                           : null,
@@ -243,7 +243,7 @@ class WelcomeFrame extends StatelessWidget {
                                     )
                                   else
                                     Text(
-                                      copy,
+                                      context.t(copy),
                                       textAlign: opening
                                           ? TextAlign.center
                                           : null,

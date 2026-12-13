@@ -71,10 +71,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Color get tabHighlight =>
       _usesEditorialPalette ? Colors.white : selectedSurface;
   Color get inactiveTabColor => _usesEditorialPalette ? editorialMuted : muted;
-  Color get tabForeground =>
-      _usesEditorialPalette ? Color(0xFF080C10) : onAccent;
-  Color get tabRing =>
-      _usesEditorialPalette ? Color(0xFF080C10) : Colors.transparent;
+  Color get tabForeground => _usesEditorialPalette ? inkButton : onAccent;
+  Color get tabRing => _usesEditorialPalette ? inkButton : Colors.transparent;
 
   Widget _icon(String name, Color color, double size) => SvgPicture.asset(
     'assets/icons/$name.svg',
@@ -395,7 +393,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 8),
               FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF080C10),
+                  backgroundColor: inkButton,
                   foregroundColor: Colors.white,
                 ),
                 onPressed: () =>
@@ -507,10 +505,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     Text(
                       widget.preferences.journalLoadFailed
-                          ? 'No pudimos leer tus pendientes.'
+                          ? context.t('No pudimos leer tus pendientes.')
                           : pending?.commitment?.action ??
                                 pending?.note ??
-                                'Sin tareas para hoy',
+                                context.t('Sin tareas para hoy'),
                       style: const TextStyle(
                         color: foreground,
                         fontWeight: FontWeight.w600,
@@ -536,8 +534,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: 84,
                 child: TextButton(
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF080C10),
-                    backgroundColor: Colors.white,
+                    foregroundColor: inkButton,
+                    backgroundColor: buttonSurface,
+                    side: const BorderSide(color: editorialLine),
                     minimumSize: const Size(76, 56),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
@@ -554,7 +553,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _icon('notebook-pen', const Color(0xFF080C10), 20),
+                      _icon('notebook-pen', inkButton, 20),
                       const SizedBox(height: 3),
                       Text(
                         context.t('Anotar'),
@@ -636,8 +635,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     width: (box.maxWidth - 8 * (columns - 1)) / columns,
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFF080C10),
+                        backgroundColor: buttonSurface,
+                        foregroundColor: inkButton,
                         minimumSize: const Size(0, 48),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 3,
@@ -662,7 +661,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 height: 44,
                                 excludeFromSemantics: true,
                               ),
-                              _icon(icon, const Color(0xFF080C10), 24),
+                              _icon(icon, inkButton, 24),
                             ],
                           ),
                           const SizedBox(height: 6),
@@ -751,7 +750,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Heading(title, size: index == 0 ? 23 : 17, color: editorialInk),
           const SizedBox(height: 4),
           Text(
-            subtitle,
+            context.t(subtitle),
             style: const TextStyle(fontSize: 13, color: editorialMuted),
           ),
           if (index == 0) ...[
@@ -1352,7 +1351,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
+                    context.t(title),
                     style: const TextStyle(
                       color: ink,
                       fontSize: 16,
@@ -1360,7 +1359,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   const SizedBox(height: 5),
-                  Text(subtitle, style: const TextStyle(fontSize: 13)),
+                  Text(
+                    context.t(subtitle),
+                    style: const TextStyle(fontSize: 13),
+                  ),
                 ],
               ),
             ),
@@ -1495,11 +1497,16 @@ class ProgressContent extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          Text(
-            context.t(
-              '${store.items.where((a) => a.status == ActionStatus.partial).length} pasos con avance parcial conservado',
-            ),
-            style: const TextStyle(fontSize: 14),
+          Builder(
+            builder: (context) {
+              final partial = store.items
+                  .where((a) => a.status == ActionStatus.partial)
+                  .length;
+              final label = partial == 1
+                  ? '1 passo com avanço parcial preservado'
+                  : '$partial passos com avanço parcial preservado';
+              return Text(label, style: const TextStyle(fontSize: 14));
+            },
           ),
         ],
         const SizedBox(height: 28),
