@@ -108,9 +108,43 @@ void main() {
               final brand = tester.getRect(find.text('mantralia'));
               expect(exit.overlaps(brand), isFalse, reason: route);
               expect(exit.center.dx, greaterThan(brand.center.dx));
+              final lockup = tester.getRect(
+                find
+                    .ancestor(
+                      of: find.text('mantralia'),
+                      matching: find.byWidgetPredicate((w) => w is Container),
+                    )
+                    .last,
+              );
+              // The bar is inset by the safe area, so compare against the
+              // header itself rather than the raw screen width.
+              final bar = tester.getRect(
+                find
+                    .ancestor(
+                      of: find.text('mantralia'),
+                      matching: find.byType(Stack),
+                    )
+                    .first,
+              );
+              expect(
+                lockup.center.dx,
+                closeTo(bar.center.dx, 1),
+                reason: '$route: marca descentrada',
+              );
               expect(safeRect.contains(exit.topLeft), isTrue);
               expect(safeRect.contains(exit.bottomRight), isTrue);
               expect(exit.height, greaterThanOrEqualTo(44));
+              expect(exit.top, lessThan(size.height), reason: route);
+              expect(exit.right, lessThanOrEqualTo(size.width), reason: route);
+              expect(exit.left, greaterThanOrEqualTo(0), reason: route);
+              final primary = find.byType(FilledButton);
+              if (primary.evaluate().isNotEmpty) {
+                expect(
+                  exit.overlaps(tester.getRect(primary.first)),
+                  isFalse,
+                  reason: '$route: salida sobre la acción principal',
+                );
+              }
               final back = find.byTooltip('Volver');
               if (back.evaluate().isNotEmpty) {
                 expect(exit.overlaps(tester.getRect(back)), isFalse);

@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../app.dart';
 import '../core/auth_service.dart';
 import '../core/preferences.dart';
+import '../l10n/app_text.dart';
 
 enum AuthMode { login, register, recover }
 
@@ -137,6 +138,7 @@ class _AuthScreenState extends State<AuthScreen> {
             children: [
               SizedBox(height: _recover ? 136 : 48),
               _heading(
+                context,
                 _recover
                     ? 'Recupera tu acceso'
                     : _register
@@ -146,6 +148,7 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
               SizedBox(height: _recover ? 14 : 13),
               _copy(
+                context,
                 _recover
                     ? 'Recibe un enlace para crear otra contraseña.'
                     : _register
@@ -166,6 +169,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     Flexible(
                       flex: 3,
                       child: _copy(
+                        context,
                         'o con tu correo',
                         size: 13,
                         color: _muted,
@@ -179,7 +183,12 @@ class _AuthScreenState extends State<AuthScreen> {
                 const SizedBox(height: 22),
               ] else
                 const SizedBox(height: 36),
-              _copy('Correo electrónico', weight: FontWeight.w600, color: _ink),
+              _copy(
+                context,
+                'Correo electrónico',
+                weight: FontWeight.w600,
+                color: _ink,
+              ),
               const SizedBox(height: 7),
               TextFormField(
                 controller: _email,
@@ -205,7 +214,12 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
               if (!_recover) ...[
                 const SizedBox(height: 16),
-                _copy('Contraseña', weight: FontWeight.w600, color: _ink),
+                _copy(
+                  context,
+                  'Contraseña',
+                  weight: FontWeight.w600,
+                  color: _ink,
+                ),
                 const SizedBox(height: 7),
                 TextFormField(
                   controller: _password,
@@ -251,6 +265,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 if (_register)
                   Center(
                     child: _copy(
+                      context,
                       'Al continuar aceptas los términos de uso\ny la política de privacidad.',
                       size: 13,
                       color: _muted,
@@ -282,7 +297,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 const SizedBox(height: 28),
               if (_message != null) ...[
                 const SizedBox(height: 8),
-                _status(_message!),
+                _status(context, _message!),
               ],
               if (!_recover) const SizedBox(height: 24),
               _primary(
@@ -369,6 +384,7 @@ class _AuthScreenState extends State<AuthScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: _copy(
+                context,
                 'Continuar con $label',
                 size: 16,
                 color: text,
@@ -555,9 +571,10 @@ class _VerificationScreenState extends State<_VerificationScreen>
             ),
           ),
           const SizedBox(height: 10),
-          _heading('Revisa tu correo', 38),
+          _heading(context, 'Revisa tu correo', 38),
           const SizedBox(height: 10),
           _copy(
+            context,
             'Te enviamos un enlace de confirmación a esta dirección.',
             size: 17,
           ),
@@ -573,6 +590,7 @@ class _VerificationScreenState extends State<_VerificationScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _copy(
+                    context,
                     _pending.email,
                     size: 19,
                     color: _ink,
@@ -589,6 +607,7 @@ class _VerificationScreenState extends State<_VerificationScreen>
           ),
           const SizedBox(height: 24),
           _copy(
+            context,
             'Abre el enlace del mensaje de Mantralia. Después, vuelve aquí para comprobar tu correo.',
             size: 17,
             color: _ink,
@@ -596,10 +615,15 @@ class _VerificationScreenState extends State<_VerificationScreen>
           ),
           const SizedBox(height: 24),
           _status(
+            context,
             _message ?? 'Si el mensaje tarda, revisa el correo no deseado.',
           ),
           if (_remaining > 0)
-            _copy('Podrás reenviarlo en $_remaining s.', color: _muted),
+            _copy(
+              context,
+              'Podrás reenviarlo en $_remaining s.',
+              color: _muted,
+            ),
           Align(
             alignment: Alignment.centerLeft,
             child: _actionLink(
@@ -686,6 +710,7 @@ class _AuthFrame extends StatelessWidget {
                                           ),
                                           const SizedBox(width: 8),
                                           _copy(
+                                            context,
                                             'mantralia',
                                             size: 24,
                                             color: _ink,
@@ -754,9 +779,10 @@ InputDecoration _field(String hint, IconData icon, {double minHeight = 56}) =>
       ),
     );
 
-Widget _heading(String text, double size) => Semantics(
+Widget _heading(BuildContext context, String text, double size) => Semantics(
   header: true,
   child: _copy(
+    context,
     text,
     size: size,
     color: _ink,
@@ -764,9 +790,10 @@ Widget _heading(String text, double size) => Semantics(
     height: 1.16,
   ),
 );
-Widget _status(String message) =>
-    Semantics(liveRegion: true, child: _copy(message, color: _muted));
+Widget _status(BuildContext context, String message) =>
+    Semantics(liveRegion: true, child: _copy(context, message, color: _muted));
 Widget _copy(
+  BuildContext context,
   String text, {
   double size = 15,
   Color color = const Color(0xFF344E47),
@@ -774,7 +801,7 @@ Widget _copy(
   double height = 1.4,
   TextAlign? align,
 }) => Text(
-  text,
+  context.t(text),
   textAlign: align,
   style: TextStyle(
     fontFamily: 'Manrope',

@@ -51,6 +51,11 @@ flutter:
     - assets/images/welcome-bruma.webp
     - assets/images/welcome-bosque.webp
     - assets/images/today-presente.webp
+    - assets/images/mood-image.webp
+    - assets/images/mood-first-step.webp
+    - assets/images/mood-compassion.webp
+    - assets/images/mood-writing.webp
+    - assets/images/mood-close.webp
     - assets/images/welcome-landscape.webp
     - assets/images/welcome-minute.webp
     - assets/images/welcome-body.webp
@@ -106,7 +111,23 @@ flutter:
   fonts:
     - family: Manrope
       fonts:
-        - asset: assets/fonts/Manrope.ttf
+        - asset: assets/fonts/Manrope-400.ttf
+          weight: 400
+        - asset: assets/fonts/Manrope-500.ttf
+          weight: 500
+        - asset: assets/fonts/Manrope-600.ttf
+          weight: 600
+        - asset: assets/fonts/Manrope-700.ttf
+          weight: 700
+        - asset: assets/fonts/Manrope-800.ttf
+          weight: 800
     - family: Bricolage Grotesque
       fonts:
-        - asset: assets/fonts/BricolageGrotesque.ttf
+        - asset: assets/fonts/BricolageGrotesque-400.ttf
+          weight: 400
+        - asset: assets/fonts/BricolageGrotesque-500.ttf
+          weight: 500
+        - asset: assets/fonts/BricolageGrotesque-600.ttf
+          weight: 600
+        - asset: assets/fonts/BricolageGrotesque-700.ttf
+          weight: 700

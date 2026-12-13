@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../l10n/app_text.dart';
+
 const background = Color(0xFFF2F6F3);
 const ink = Color(0xFF192F2B);
 const muted = Color(0xFF4C655C);
@@ -14,6 +16,16 @@ const paper = Color(0xFFE4EFE9);
 const onAccent = Color(0xFF224237);
 const lineColor = Color(0xFFC5D3CA);
 const lavender = Color(0xFF5B4FA8);
+
+const editorialBackground = Color(0xFFF5F7FA);
+const editorialInk = Color(0xFF0F1F33);
+const editorialMuted = Color(0xFF57687B);
+const editorialBlue = Color(0xFF1F5E9E);
+const editorialLine = Color(0xFFD5DDE7);
+const editorialSelection = Color(0xFFDCE9F7);
+const editorialTint = Color(0xFFEAF1F8);
+const editorialPrimary = Color(0xFF193B3A);
+const editorialSelectionInk = Color(0xFF12406F);
 
 ThemeData mantraliaTheme() => ThemeData(
   useMaterial3: true,
@@ -39,9 +51,18 @@ ThemeData mantraliaTheme() => ThemeData(
   textButtonTheme: TextButtonThemeData(
     style: TextButton.styleFrom(foregroundColor: accent),
   ),
-  textTheme: const TextTheme(
-    bodyMedium: TextStyle(fontSize: 16, height: 1.45, color: muted),
-    bodyLarge: TextStyle(fontSize: 16, height: 1.45, color: ink),
+  textTheme: TextTheme(
+    bodyMedium: const TextStyle(fontSize: 16, height: 1.5, color: muted),
+    bodyLarge: const TextStyle(fontSize: 16, height: 1.5, color: ink),
+    labelLarge: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+    titleLarge: TextStyle(
+      fontFamily: 'Bricolage Grotesque',
+      fontSize: 22,
+      height: 1.2,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -.2,
+      color: ink,
+    ),
   ),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
@@ -69,13 +90,14 @@ class Heading extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) => Text(
-    text,
+    context.t(text),
     style: TextStyle(
       fontFamily: 'Bricolage Grotesque',
       fontSize: size,
-      height: 1.16,
+      // Bigger headings need tighter leading; small ones would collide.
+      height: size >= 28 ? 1.1 : 1.22,
       fontWeight: FontWeight.w600,
-      letterSpacing: -.45,
+      letterSpacing: size >= 28 ? -.6 : -.2,
       color: color,
     ),
   );
@@ -133,18 +155,20 @@ class PrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.light = false,
     this.busy = false,
+    this.backgroundColor,
   });
   final String text;
   final VoidCallback? onPressed;
   final bool light;
   final bool busy;
+  final Color? backgroundColor;
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
     child: FilledButton(
       onPressed: busy ? null : onPressed,
       style: FilledButton.styleFrom(
-        backgroundColor: light ? paper : accent,
+        backgroundColor: backgroundColor ?? (light ? paper : accent),
         foregroundColor: light ? onAccent : Colors.white,
         disabledBackgroundColor: lineColor,
         disabledForegroundColor: muted,

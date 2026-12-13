@@ -15,6 +15,8 @@ class Preferences extends ChangeNotifier {
     actions.addListener(notifyListeners);
     welcomeSeen = storage.getBool('welcomeSeen') ?? false;
     intention = storage.getString('intention');
+    language = storage.getString('language') ?? 'es';
+    profileName = storage.getString('profileName') ?? '';
     minutes = storage.getInt('minutes') ?? 8;
     moment = storage.getString('moment');
     energy = storage.getString('energy');
@@ -50,12 +52,33 @@ class Preferences extends ChangeNotifier {
 
   bool welcomeSeen = false;
   String? intention;
+
+  /// 'es' o 'pt'. Sólo afecta a los textos: los datos guardados no cambian.
+  late String language;
+  late String profileName;
   int minutes = 8;
   String? moment;
   String? energy;
   List<String> topics = const [];
   bool journalLoadFailed = false;
   final List<JournalEntry> journal = [];
+
+  Future<void> saveProfileName(String value) async {
+    final name = value.trim();
+    if (!await storage.setString('profileName', name)) {
+      throw StateError('No se pudo guardar el nombre.');
+    }
+    profileName = name;
+    notifyListeners();
+  }
+
+  Future<void> setLanguage(String code) async {
+    if (!await storage.setString('language', code)) {
+      throw StateError('No se pudo guardar el idioma.');
+    }
+    language = code;
+    notifyListeners();
+  }
 
   Future<void> finishWelcome() async {
     if (!await storage.setBool('welcomeSeen', true)) {
@@ -215,6 +238,9 @@ class JournalEntry {
     required this.createdAt,
     this.feeling,
     this.commitment,
+    this.task = false,
+    this.due,
+    this.done = false,
   });
 
   factory JournalEntry.fromJson(Map<String, dynamic> value) => JournalEntry(
@@ -223,6 +249,9 @@ class JournalEntry {
     note: value['note'] as String,
     createdAt: DateTime.parse(value['createdAt'] as String),
     feeling: value['feeling'] as String?,
+    task: value['task'] == true,
+    done: value['done'] == true,
+    due: value['due'] == null ? null : DateTime.parse(value['due'] as String),
     commitment: value['commitment'] == null
         ? null
         : PurposeCommitment.fromJson(
@@ -236,6 +265,8 @@ class JournalEntry {
   final DateTime createdAt;
   final String? feeling;
   final PurposeCommitment? commitment;
+  final bool task, done;
+  final DateTime? due;
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -243,6 +274,9 @@ class JournalEntry {
     'note': note,
     'createdAt': createdAt.toIso8601String(),
     'feeling': feeling,
+    if (task) 'task': true,
+    if (done) 'done': true,
+    if (due != null) 'due': due!.toIso8601String(),
     if (commitment != null) 'commitment': commitment!.toJson(),
   };
 }

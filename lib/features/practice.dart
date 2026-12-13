@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../core/design.dart';
 import '../core/preferences.dart';
+import '../l10n/app_text.dart';
 
 class Practice {
   const Practice({
@@ -250,8 +251,8 @@ class MeditationLibrary extends StatelessWidget {
   final Preferences preferences;
   @override
   Widget build(BuildContext context) => ScreenFrame(
-    footer: const Text(
-      'SIN PRISA · ELIGE LA QUE TE SIRVA',
+    footer: Text(
+      context.t('SIN PRISA · ELIGE LA QUE TE SIRVA'),
       textAlign: TextAlign.center,
       style: TextStyle(fontSize: 11, letterSpacing: .8),
     ),
@@ -267,8 +268,10 @@ class MeditationLibrary extends StatelessWidget {
         const SizedBox(height: 26),
         const Heading('Una meditación para este momento'),
         const SizedBox(height: 16),
-        const Text(
-          'Toca una sesión para ver sus pasos. Puedes ir directo a la práctica.',
+        Text(
+          context.t(
+            'Toca una sesión para ver sus pasos. Puedes ir directo a la práctica.',
+          ),
         ),
         const SizedBox(height: 28),
         for (var i = 0; i < 4; i++)
@@ -383,8 +386,8 @@ class PracticeDetail extends StatelessWidget {
               const SizedBox(height: 120),
               Heading(practice.title, size: 26, color: Colors.white),
               const SizedBox(height: 14),
-              const Text(
-                'Guía escrita · Puedes pausar',
+              Text(
+                context.t('Guía escrita · Puedes pausar'),
                 style: TextStyle(color: Colors.white70, fontSize: 13),
               ),
             ],
@@ -401,7 +404,7 @@ class PracticeDetail extends StatelessWidget {
                   radius: 16,
                   backgroundColor: raisedSurface,
                   child: Text(
-                    '${i + 1}',
+                    context.t('${i + 1}'),
                     style: const TextStyle(fontSize: 13, color: accent),
                   ),
                 ),
@@ -459,9 +462,11 @@ class _WrittenGuideState extends State<WrittenGuide> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'No pudimos registrar la práctica. Puedes reintentar sin perder tu guía.',
+              context.t(
+                'No pudimos registrar la práctica. Puedes reintentar sin perder tu guía.',
+              ),
             ),
           ),
         );
@@ -484,8 +489,8 @@ class _WrittenGuideState extends State<WrittenGuide> {
           onPressed: saving ? null : finishPractice,
         ),
         const SizedBox(height: 20),
-        const Text(
-          'GUÍA ESCRITA · SIN PRISA',
+        Text(
+          context.t('GUÍA ESCRITA · SIN PRISA'),
           textAlign: TextAlign.center,
           style: TextStyle(color: muted, fontSize: 11, letterSpacing: 1),
         ),
@@ -569,9 +574,11 @@ class _PracticeCloseState extends State<PracticeClose> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'No pudimos guardar tu nota. Tu texto sigue aquí; puedes volver a intentarlo.',
+              context.t(
+                'No pudimos guardar tu nota. Tu texto sigue aquí; puedes volver a intentarlo.',
+              ),
             ),
           ),
         );
@@ -603,8 +610,10 @@ class _PracticeCloseState extends State<PracticeClose> {
         const SizedBox(height: 24),
         const Heading('Llévate esta pausa\na tu día.'),
         const SizedBox(height: 16),
-        const Text(
-          'Una palabra, una nota o simplemente continuar. El registro es opcional.',
+        Text(
+          context.t(
+            'Una palabra, una nota o simplemente continuar. El registro es opcional.',
+          ),
         ),
         const SizedBox(height: 28),
         for (final option in [
@@ -619,8 +628,8 @@ class _PracticeCloseState extends State<PracticeClose> {
                 setState(() => feeling = feeling == option ? null : option),
           ),
         const SizedBox(height: 20),
-        const Text(
-          'Un paso para después',
+        Text(
+          context.t('Un paso para después'),
           style: TextStyle(color: ink, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 12),
@@ -634,8 +643,8 @@ class _PracticeCloseState extends State<PracticeClose> {
           ),
         ),
         const SizedBox(height: 12),
-        const Text(
-          'Solo para ti. Se guarda en este dispositivo.',
+        Text(
+          context.t('Solo para ti. Se guarda en este dispositivo.'),
           style: TextStyle(fontSize: 13),
         ),
       ],

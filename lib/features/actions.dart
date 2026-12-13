@@ -7,6 +7,7 @@ import '../core/design.dart';
 import '../core/preferences.dart';
 import '../core/real_action.dart';
 import 'practice.dart';
+import '../l10n/app_text.dart';
 
 void openAction(BuildContext context, Preferences preferences, String id) =>
     Navigator.push(
@@ -157,8 +158,8 @@ class ExperiencePicker extends StatelessWidget {
                         style: const TextStyle(fontSize: 14),
                       ),
                       const SizedBox(height: 14),
-                      const Text(
-                        'Elegir este paso ↗',
+                      Text(
+                        context.t('Elegir este paso ↗'),
                         style: TextStyle(
                           color: accent,
                           fontWeight: FontWeight.w600,
@@ -181,8 +182,10 @@ class ExperiencePicker extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        const Text(
-          'Tus registros son privados y se guardan en este dispositivo. No se envían mensajes ni propuestas a terceros.',
+        Text(
+          context.t(
+            'Tus registros son privados y se guardan en este dispositivo. No se envían mensajes ni propuestas a terceros.',
+          ),
           style: TextStyle(fontSize: 13),
         ),
       ],
@@ -317,8 +320,10 @@ class _ActionEditorState extends State<ActionEditor> {
         const SizedBox(height: 24),
         const Heading('Dale un lugar\nen tu día.'),
         const SizedBox(height: 12),
-        const Text(
-          'Algo concreto, pequeño y bajo tu control. Guardarlo es elegirlo; tú registrarás lo que ocurra después.',
+        Text(
+          context.t(
+            'Algo concreto, pequeño y bajo tu control. Guardarlo es elegirlo; tú registrarás lo que ocurra después.',
+          ),
         ),
         const SizedBox(height: 24),
         _field(
@@ -339,8 +344,8 @@ class _ActionEditorState extends State<ActionEditor> {
           'Después de mi café, al abrir el portátil…',
           'action-trigger',
         ),
-        const Text(
-          'Tiempo orientativo',
+        Text(
+          context.t('Tiempo orientativo'),
           style: TextStyle(color: ink, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 10),
@@ -350,7 +355,7 @@ class _ActionEditorState extends State<ActionEditor> {
           children: [
             for (final n in [2, 3, 5, 10])
               ChoiceChip(
-                label: Text('$n min'),
+                label: Text(context.t('$n min')),
                 selected: minutes == n,
                 onSelected: saving ? null : (_) => setState(() => minutes = n),
                 selectedColor: accent,
@@ -368,8 +373,10 @@ class _ActionEditorState extends State<ActionEditor> {
           ),
         ),
         const SizedBox(height: 14),
-        const Text(
-          'Sin pruebas, fotografías ni acceso a tus conversaciones. Registrada por ti.',
+        Text(
+          context.t(
+            'Sin pruebas, fotografías ni acceso a tus conversaciones. Registrada por ti.',
+          ),
           style: TextStyle(fontSize: 13),
         ),
         if (error != null) ...[
@@ -578,7 +585,9 @@ class _ActionDetailState extends State<ActionDetail> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    '${item.statusLabel.toUpperCase()} · REGISTRADA POR TI',
+                    context.t(
+                      '${item.statusLabel.toUpperCase()} · REGISTRADA POR TI',
+                    ),
                     style: const TextStyle(
                       fontSize: 11,
                       color: Color(0xFF4F5E43),
@@ -589,7 +598,7 @@ class _ActionDetailState extends State<ActionDetail> {
                   Heading(item.action, size: 25, color: onAccent),
                   const SizedBox(height: 14),
                   Text(
-                    'Sabré que terminé cuando: ${item.criterion}',
+                    context.t('Sabré que terminé cuando: ${item.criterion}'),
                     style: const TextStyle(
                       color: Color(0xFF4F5E43),
                       fontSize: 14,
@@ -598,7 +607,7 @@ class _ActionDetailState extends State<ActionDetail> {
                   if (item.trigger.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Text(
-                      'Mi momento: ${item.trigger}',
+                      context.t('Mi momento: ${item.trigger}'),
                       style: const TextStyle(
                         color: Color(0xFF4F5E43),
                         fontSize: 14,
@@ -607,7 +616,7 @@ class _ActionDetailState extends State<ActionDetail> {
                   ],
                   const SizedBox(height: 12),
                   Text(
-                    '${item.minutes} min orientativos',
+                    context.t('${item.minutes} min orientativos'),
                     style: const TextStyle(color: onAccent, fontSize: 13),
                   ),
                 ],
@@ -660,8 +669,8 @@ class _ActionDetailState extends State<ActionDetail> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
-                        'TIEMPO OPCIONAL',
+                      Text(
+                        context.t('TIEMPO OPCIONAL'),
                         style: TextStyle(
                           fontSize: 11,
                           color: accent,
@@ -706,18 +715,20 @@ class _ActionDetailState extends State<ActionDetail> {
                         final yes = await showDialog<bool>(
                           context: context,
                           builder: (context) => AlertDialog(
-                            title: const Text('¿Dejar este paso?'),
-                            content: const Text(
-                              'Se conservará en tu historial como descartado. Puedes elegir otro cuando quieras.',
+                            title: Text(context.t('¿Dejar este paso?')),
+                            content: Text(
+                              context.t(
+                                'Se conservará en tu historial como descartado. Puedes elegir otro cuando quieras.',
+                              ),
                             ),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(context, false),
-                                child: const Text('Conservar'),
+                                child: Text(context.t('Conservar')),
                               ),
                               TextButton(
                                 onPressed: () => Navigator.pop(context, true),
-                                child: const Text('Descartar'),
+                                child: Text(context.t('Descartar')),
                               ),
                             ],
                           ),
@@ -831,8 +842,10 @@ class _ActionReportState extends State<ActionReport> {
         const SizedBox(height: 24),
         const Heading('Lo que hiciste\ntambién cuenta.'),
         const SizedBox(height: 12),
-        const Text(
-          '¿Cómo te fue con el paso que elegiste? No hace falta sentirte mejor para reconocerlo.',
+        Text(
+          context.t(
+            '¿Cómo te fue con el paso que elegiste? No hace falta sentirte mejor para reconocerlo.',
+          ),
         ),
         const SizedBox(height: 24),
         for (final option in const [
@@ -860,8 +873,8 @@ class _ActionReportState extends State<ActionReport> {
             onTap: saving ? null : () => setState(() => status = option.$1),
           ),
         const SizedBox(height: 16),
-        const Text(
-          '¿Qué te ayudó a hacerlo? (opcional)',
+        Text(
+          context.t('¿Qué te ayudó a hacerlo? (opcional)'),
           style: TextStyle(color: ink, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 10),
@@ -877,8 +890,10 @@ class _ActionReportState extends State<ActionReport> {
           ),
         ),
         const SizedBox(height: 10),
-        const Text(
-          'Registrada por ti. Puedes volver a tu día sin añadir otra tarea.',
+        Text(
+          context.t(
+            'Registrada por ti. Puedes volver a tu día sin añadir otra tarea.',
+          ),
           style: TextStyle(fontSize: 13),
         ),
         if (error != null)

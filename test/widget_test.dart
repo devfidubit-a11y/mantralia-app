@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mantralia/app.dart';
@@ -22,6 +23,7 @@ Future<void> tapVisible(WidgetTester tester, Finder target) async {
 }
 
 void main() {
+  _translationTests();
   for (final size in [
     const Size(320, 568),
     const Size(375, 667),
@@ -49,6 +51,7 @@ void main() {
           '/welcome/3',
           '/home',
           '/mood',
+          '/mood/activity',
           '/login',
           '/register',
           '/recover',
@@ -61,9 +64,15 @@ void main() {
           '/metaphysics',
           '/ikigai',
           '/diary',
+          '/steps',
+          '/steps/notes',
           '/progress',
           '/actions',
           '/experiences',
+          '/profile',
+          '/plan',
+          '/plan/energy',
+          '/plan/topics',
         ]) {
           await tester.pumpWidget(
             MantraliaApp(
@@ -203,6 +212,106 @@ void main() {
     },
   );
 
+  testWidgets('Mis pasos y su editor comparten los colores de Hoy', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MantraliaApp(preferences: await preferences(), initialRoute: '/home'),
+    );
+    await tester.pumpAndSettle();
+    final homeBackground = tester
+        .widget<Scaffold>(find.byType(Scaffold))
+        .backgroundColor;
+    Color? buttonColor(String label) => tester
+        .widget<FilledButton>(find.widgetWithText(FilledButton, label))
+        .style!
+        .backgroundColor!
+        .resolve({});
+    final homePrimary = buttonColor('Empezar');
+    await tapVisible(tester, find.byTooltip('Mis pasos'));
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+      homeBackground,
+    );
+    expect(buttonColor('Añadir tarea'), homePrimary);
+    final selected = tester.widget<TextButton>(
+      find.widgetWithText(TextButton, 'Pendientes'),
+    );
+    expect(selected.style!.backgroundColor!.resolve({}), Colors.white);
+    expect(
+      selected.style!.foregroundColor!.resolve({}),
+      const Color(0xFF080C10),
+    );
+    await tapVisible(tester, find.text('Añadir tarea'));
+    expect(buttonColor('Guardar tarea'), homePrimary);
+    final inputTheme = Theme.of(tester.element(find.byType(TextField)))
+        .inputDecorationTheme;
+    expect(inputTheme.focusedBorder!.borderSide.color, editorialBlue);
+  });
+
+  testWidgets('Mis pasos guarda tareas, permite deshacer y busca anotaciones', (
+    tester,
+  ) async {
+    final prefs = await preferences();
+    await tester.pumpWidget(
+      MantraliaApp(preferences: prefs, initialRoute: '/steps'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Aún no tienes pendientes'), findsOneWidget);
+    await tapVisible(tester, find.text('Añadir tarea'));
+    await tester.enterText(find.byType(TextField), 'Preparar el cuaderno');
+    await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Hoy'));
+    await tapVisible(tester, find.text('Guardar tarea'));
+    expect(prefs.journal.single.task, isTrue);
+    expect(prefs.journal.single.due, isNotNull);
+    await tapVisible(tester, find.byTooltip('Marcar como completada'));
+    expect(prefs.journal.single.done, isTrue);
+    await tapVisible(tester, find.text('Tareas completadas'));
+    await tapVisible(tester, find.text('Deshacer'));
+    expect(prefs.journal.single.done, isFalse);
+    await tapVisible(tester, find.text('Anotaciones'));
+    await tapVisible(tester, find.text('Anotar'));
+    await tester.enterText(find.byType(TextField).at(0), 'Una idea');
+    await tester.enterText(find.byType(TextField).at(1), 'Escribir sin prisa');
+    await tapVisible(tester, find.text('Guardar anotación'));
+    expect(find.text('Una idea'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'sin coincidencias');
+    await tester.pumpAndSettle();
+    expect(find.text('Una idea'), findsNothing);
+    final reloaded = Preferences(prefs.storage);
+    expect(reloaded.journal.where((entry) => entry.task).single.due, isNotNull);
+    expect(
+      reloaded.journal.where((entry) => !entry.task).single.note,
+      'Escribir sin prisa',
+    );
+    reloaded.dispose();
+  });
+
+  testWidgets('Tú comparte la paleta de Hoy y abre Mis pasos sin duplicarlo', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MantraliaApp(preferences: await preferences(), initialRoute: '/profile'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('profile-qRfdx')), findsOneWidget);
+    expect(find.text('Mi perfil'), findsOneWidget);
+    await tapVisible(tester, find.text('Editar perfil'));
+    await tester.enterText(find.byType(TextFormField), 'Ana');
+    await tapVisible(tester, find.text('Guardar'));
+    expect(find.text('Ana'), findsOneWidget);
+    final restored = Preferences(await SharedPreferences.getInstance());
+    expect(restored.profileName, 'Ana');
+    restored.dispose();
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+      editorialBackground,
+    );
+    await tapVisible(tester, find.text('Anotaciones'));
+    expect(find.text('Aún no has guardado anotaciones'), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
   testWidgets('Las rutas de pestañas reutilizan la navegación y su búsqueda', (
     tester,
   ) async {
@@ -255,6 +364,99 @@ void main() {
     expect(tops.toSet(), hasLength(1));
     await tapVisible(tester, find.text('Ver todas'));
     expect(find.text('Meditación'), findsOneWidget);
+  });
+
+  testWidgets('Hoy da espacio al arte y conserva los cuatro destinos', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MantraliaApp(preferences: await preferences(), initialRoute: '/home'),
+    );
+    await tester.pumpAndSettle();
+    for (final (label, artwork, route) in const [
+      ('Meditar', 'today-meditate-backdrop', '/meditations'),
+      ('Escribir', 'today-write-backdrop', '/welcome/petition'),
+      ('Actuar', 'today-act-backdrop', '/actions'),
+      ('Rituales', 'today-rituals-backdrop', '/purpose'),
+    ]) {
+      final button = find.widgetWithText(OutlinedButton, label);
+      final background = find.descendant(
+        of: button,
+        matching: find.byKey(ValueKey(artwork)),
+      );
+      final card = tester.getRect(button);
+      final art = tester.getRect(background);
+      expect(art.center.dx, closeTo(card.center.dx, 0.01));
+      expect(art.top - card.top, greaterThanOrEqualTo(8));
+      expect(
+        tester.getTopLeft(find.text(label)).dy - art.bottom,
+        greaterThanOrEqualTo(6),
+      );
+      expect(
+        tester.widget<SvgPicture>(background).excludeFromSemantics,
+        isTrue,
+      );
+      await tapVisible(tester, button);
+      expect(
+        ModalRoute.of(tester.element(find.byType(Scaffold).first))
+            ?.settings
+            .name,
+        route,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('Hoy no usa fondos tintados en sus acciones', (tester) async {
+    await tester.pumpWidget(
+      MantraliaApp(preferences: await preferences(), initialRoute: '/home'),
+    );
+    await tester.pumpAndSettle();
+    const ink = Color(0xFF080C10);
+    for (final label in ['Meditar', 'Escribir', 'Actuar', 'Rituales']) {
+      final style = tester
+          .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, label))
+          .style!;
+      expect(style.backgroundColor!.resolve({}), Colors.white, reason: label);
+      expect(style.foregroundColor!.resolve({}), ink, reason: label);
+    }
+    final note = tester
+        .widget<TextButton>(find.widgetWithText(TextButton, 'Anotar'))
+        .style!;
+    expect(note.backgroundColor!.resolve({}), Colors.white);
+    expect(note.foregroundColor!.resolve({}), ink);
+    final bar = find.byKey(const ValueKey('main-navigation'));
+    final nav = tester.widget<Container>(bar).decoration! as BoxDecoration;
+    expect(nav.color, isNot(editorialSelection));
+    expect(nav.color, isNot(Colors.black));
+  });
+
+  testWidgets('Hoy usa dos columnas en pt-BR con texto al doble', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    SharedPreferences.setMockInitialValues({'language': 'pt'});
+    final prefs = Preferences(await SharedPreferences.getInstance());
+    await tester.pumpWidget(
+      MantraliaApp(preferences: prefs, initialRoute: '/home'),
+    );
+    await tester.pumpAndSettle();
+    final cards = [
+      for (final label in ['Meditar', 'Escrever', 'Agir', 'Rituais'])
+        tester.getRect(find.widgetWithText(OutlinedButton, label)),
+    ];
+    expect(cards.map((card) => card.top).toSet(), hasLength(2));
+    expect(
+      cards.every((card) => card.width >= 48 && card.height >= 48),
+      isTrue,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets(
@@ -311,6 +513,13 @@ void main() {
     }
     await tapVisible(tester, find.byTooltip('Explorar'));
     expect(Theme.of(tester.element(home)).brightness, Brightness.light);
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+      const Color(0xFFF5F7FA),
+    );
+    final searchField = tester.widget<TextField>(find.byType(TextField));
+    expect(searchField.decoration?.fillColor, Colors.white);
+    expect(searchField.cursorColor, const Color(0xFF1F5E9E));
   });
 
   testWidgets('Hoy abre la guía editorial sin registrar actividad', (
@@ -360,6 +569,119 @@ void main() {
     expect(prefs.intention, isNull);
     expect(prefs.moment, isNull);
     expect(prefs.journal, isEmpty);
+  });
+
+  testWidgets(
+    'La cabecera del onboarding mantiene Ir a Hoy a la derecha y sale sin guardar',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final prefs = await preferences();
+      await tester.pumpWidget(
+        MantraliaApp(preferences: prefs, initialRoute: '/welcome/personalize'),
+      );
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('Personalizar en dos pasos'));
+      await tapVisible(tester, find.text('Dormir mejor'));
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, 2500),
+      );
+      await tester.pumpAndSettle();
+      final exit = find.widgetWithText(TextButton, 'Ir a Hoy');
+      expect(exit, findsOneWidget);
+      expect(exit.hitTestable(), findsOneWidget);
+      final logo = tester.getRect(
+        find.byWidgetPredicate(
+          (w) => w is SvgPicture,
+          description: 'marca Mantralia',
+        ),
+      );
+      final rect = tester.getRect(exit);
+      expect(rect.overlaps(logo), isFalse);
+      expect(rect.center.dx, greaterThan(logo.center.dx));
+      final bar = tester.getRect(find.byType(Stack).first);
+      expect(
+        logo.center.dx,
+        closeTo(bar.center.dx, 0.5),
+        reason: 'la marca debe quedar centrada en la cabecera',
+      );
+      final back = find.byTooltip('Volver');
+      expect(back, findsOneWidget);
+      expect(rect.overlaps(tester.getRect(back)), isFalse);
+      await tester.tap(exit);
+      await tester.pumpAndSettle();
+      expect(find.text('Tu meditación de hoy'), findsOneWidget);
+      expect(prefs.welcomeSeen, isTrue);
+      expect(prefs.intention, isNull);
+      expect(prefs.journal, isEmpty);
+      expect(prefs.actions.items, isEmpty);
+    },
+  );
+
+  testWidgets('Las cabeceras de acceso centran la marca sin solapar Volver', (
+    tester,
+  ) async {
+    for (final route in ['/login', '/register', '/recover']) {
+      await tester.pumpWidget(
+        MantraliaApp(preferences: await preferences(), initialRoute: route),
+      );
+      await tester.pumpAndSettle();
+      final lockup = tester.getRect(
+        find
+            .ancestor(
+              of: find.text('mantralia'),
+              matching: find.byWidgetPredicate((w) => w is Row),
+            )
+            .first,
+      );
+      final bar = tester.getRect(
+        find
+            .ancestor(of: find.text('mantralia'), matching: find.byType(Stack))
+            .first,
+      );
+      expect(
+        lockup.center.dx,
+        closeTo(bar.center.dx, 1),
+        reason: '$route: marca descentrada',
+      );
+      final back = find.byTooltip('Volver');
+      if (back.evaluate().isNotEmpty) {
+        expect(
+          lockup.overlaps(tester.getRect(back)),
+          isFalse,
+          reason: '$route: marca sobre Volver',
+        );
+      }
+      expect(tester.takeException(), isNull, reason: route);
+    }
+  });
+
+  testWidgets('Elegir práctica centra la marca y mantiene el título legible', (
+    tester,
+  ) async {
+    for (final size in [const Size(320, 568), const Size(430, 932)]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MantraliaApp(preferences: await preferences(), initialRoute: '/mood'),
+      );
+      await tester.pumpAndSettle();
+      final mark = tester.getRect(find.byType(SvgPicture).first);
+      final bar = tester.getRect(
+        find
+            .ancestor(
+              of: find.byType(SvgPicture).first,
+              matching: find.byType(Stack),
+            )
+            .first,
+      );
+      expect(mark.center.dx, closeTo(bar.center.dx, 1), reason: '$size');
+      expect(find.text('Elegir práctica'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: '$size');
+    }
   });
 
   testWidgets('Welcome order, saved completion and returning visitor', (
@@ -424,26 +746,42 @@ void main() {
     expect(find.text('Tu meditación de hoy'), findsOneWidget);
   });
 
-  testWidgets(
-    'Mood has no default; selection alone creates no journal record',
-    (tester) async {
-      final prefs = await preferences();
-      await tester.pumpWidget(
-        MantraliaApp(preferences: prefs, initialRoute: '/mood'),
-      );
-      await tester.pumpAndSettle();
-      final button = find.widgetWithText(FilledButton, 'Ver prácticas para mí');
-      expect(tester.widget<FilledButton>(button).onPressed, isNull);
-      await tapVisible(tester, find.text('Con estrés'));
-      expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
+  testWidgets('Las emociones abren su guía sin guardar una anotación', (
+    tester,
+  ) async {
+    final prefs = await preferences();
+    await tester.pumpWidget(
+      MantraliaApp(preferences: prefs, initialRoute: '/mood'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('¿Cómo te sientes hoy?'), findsOneWidget);
+    for (final (mood, guide) in const [
+      ('En calma', 'La imagen del día'),
+      ('Con energía', 'Primer paso de 5 minutos'),
+      ('Con estrés', 'Un minuto antes de empezar'),
+      ('Triste', 'Compasión breve'),
+      ('Con cansancio', 'Notar el apoyo del cuerpo'),
+      ('No sé aún', 'Escribir durante tres minutos'),
+    ]) {
+      await tapVisible(tester, find.text(mood));
+      expect(find.text(guide), findsOneWidget);
       expect(prefs.journal, isEmpty);
-      await tapVisible(tester, button);
-      expect(find.text('Hoy: Con estrés'), findsOneWidget);
       await tapVisible(tester, find.byTooltip('Volver'));
-      await tester.pumpAndSettle();
-      expect(find.text('Hoy: Con estrés'), findsOneWidget);
-    },
-  );
+    }
+    await tapVisible(tester, find.text('Elegir por actividad'));
+    expect(find.text('¿Qué quieres hacer ahora?'), findsOneWidget);
+    for (final (activity, guide) in const [
+      ('Parar un momento', 'Un minuto antes de empezar'),
+      ('Empezar una tarea', 'Primer paso de 5 minutos'),
+      ('Anotar lo que pienso', 'Escribir durante tres minutos'),
+      ('Cerrar el día', 'Cerrar el día'),
+    ]) {
+      await tapVisible(tester, find.text(activity));
+      expect(find.text(guide), findsOneWidget);
+      expect(prefs.journal, isEmpty);
+      await tapVisible(tester, find.byTooltip('Volver'));
+    }
+  });
 
   testWidgets('Preferences adapt, navigate back, and persist across reload', (
     tester,
@@ -608,4 +946,50 @@ class _RetryPreferences extends Preferences {
     }
     await super.personalize(selected, duration, time);
   }
+}
+
+void _translationTests() {
+  testWidgets('Portugais traduit la barre et Hoy sans toucher aux données', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'language': 'pt'});
+    final prefs = Preferences(await SharedPreferences.getInstance());
+    await tester.pumpWidget(
+      MantraliaApp(preferences: prefs, initialRoute: '/home'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Sua meditação de hoje'), findsOneWidget);
+    for (final label in ['Hoje', 'Explorar', 'Meus passos', 'Você']) {
+      expect(find.byTooltip(label), findsOneWidget, reason: label);
+    }
+    expect(find.text('Hoje'), findsWidgets);
+    // Los datos guardados siguen en español aunque la interfaz sea portuguesa.
+    expect(prefs.intention, isNull);
+  });
+
+  testWidgets('El selector de idioma cambia la app a portugués', (
+    tester,
+  ) async {
+    final prefs = await preferences();
+    await tester.pumpWidget(
+      MantraliaApp(preferences: prefs, initialRoute: '/profile'),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Tu perfil, tu práctica y tus preferencias.'),
+      findsOneWidget,
+    );
+    await tapVisible(tester, find.text('Idioma'));
+    await tester.tap(find.text('Português (Brasil)').last);
+    await tester.pumpAndSettle();
+    expect(prefs.language, 'pt');
+    expect(
+      find.text('Seu perfil, sua prática e suas preferências.'),
+      findsOneWidget,
+    );
+    expect(find.text('Acessos rápidos'), findsOneWidget);
+    final loaded = Preferences(await SharedPreferences.getInstance());
+    expect(loaded.language, 'pt');
+    loaded.dispose();
+  });
 }

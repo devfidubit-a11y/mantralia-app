@@ -46,6 +46,14 @@ class _BootstrapState extends State<Bootstrap> {
         '/personalize',
         '/welcome/personalize',
         '/home',
+        '/explore',
+        '/steps',
+        '/steps/notes',
+        '/diary',
+        '/profile',
+        '/progress',
+        '/mood',
+        '/mood/activity',
         '/plan',
       }.contains(route)) {
         previewRoute = route;

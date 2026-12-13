@@ -4,6 +4,7 @@ import '../app.dart';
 import '../core/commitment.dart';
 import '../core/design.dart';
 import '../core/preferences.dart';
+import '../l10n/app_text.dart';
 
 enum PurposeStep {
   start,
@@ -389,8 +390,10 @@ class _PurposeFlowState extends State<PurposeFlow> {
         'Conecta la frase con una acción posible.',
       ),
       const SizedBox(height: 14),
-      const Text(
-        'La intención orienta tu atención. El siguiente paso lo eliges tú.',
+      Text(
+        context.t(
+          'La intención orienta tu atención. El siguiente paso lo eliges tú.',
+        ),
         style: TextStyle(fontSize: 14),
       ),
     ],
@@ -474,8 +477,10 @@ class _PurposeFlowState extends State<PurposeFlow> {
         'Personas, comunidad o una causa cercana.',
       ),
       const SizedBox(height: 14),
-      const Text(
-        'Tu respuesta puede cambiar. Hoy solo estás escuchando una pista.',
+      Text(
+        context.t(
+          'Tu respuesta puede cambiar. Hoy solo estás escuchando una pista.',
+        ),
         style: TextStyle(fontSize: 14),
       ),
     ],
@@ -515,8 +520,8 @@ class _PurposeFlowState extends State<PurposeFlow> {
         action,
         lines: 4,
       ),
-      const Text(
-        '¿Cuándo quiero hacerlo?',
+      Text(
+        context.t('¿Cuándo quiero hacerlo?'),
         style: TextStyle(color: ink, fontWeight: FontWeight.w600),
       ),
       const SizedBox(height: 8),
@@ -547,8 +552,8 @@ class _PurposeFlowState extends State<PurposeFlow> {
             horizontal: 16,
             vertical: 8,
           ),
-          title: const Text(
-            'Recordármelo',
+          title: Text(
+            context.t('Recordármelo'),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
@@ -569,8 +574,8 @@ class _PurposeFlowState extends State<PurposeFlow> {
         'Un gesto sencillo que puedas repetir vale más que un plan que hoy te desborda.',
       ),
       const SizedBox(height: 14),
-      const Text(
-        'Se guarda en el diario de este dispositivo.',
+      Text(
+        context.t('Se guarda en el diario de este dispositivo.'),
         style: TextStyle(fontSize: 13),
       ),
     ],
@@ -587,13 +592,13 @@ class _PurposeFlowState extends State<PurposeFlow> {
             color: surface,
             borderRadius: BorderRadius.circular(18),
           ),
-          child: const Row(
+          child: Row(
             children: [
               Icon(Icons.check_circle_outline, color: accent),
               SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Compromiso guardado',
+                  context.t('Compromiso guardado'),
                   style: TextStyle(color: ink, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -709,8 +714,8 @@ class _PurposeFlowState extends State<PurposeFlow> {
         ),
         const SizedBox(height: 12),
         switch (step) {
-          PurposeStep.start => const Text(
-            'Puedes elegir cualquiera de los dos caminos',
+          PurposeStep.start => Text(
+            context.t('Puedes elegir cualquiera de los dos caminos'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13),
           ),
@@ -722,8 +727,8 @@ class _PurposeFlowState extends State<PurposeFlow> {
             'Volver a mi creencia',
             onPressed: back,
           ),
-          PurposeStep.pause => const Text(
-            'GUÍA ESCRITA · A TU RITMO',
+          PurposeStep.pause => Text(
+            context.t('GUÍA ESCRITA · A TU RITMO'),
             textAlign: TextAlign.center,
             style: TextStyle(color: muted, fontSize: 12, letterSpacing: .6),
           ),
@@ -940,8 +945,8 @@ class CommitmentDetail extends StatelessWidget {
             style: const TextStyle(fontSize: 13),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Guardado en este dispositivo.',
+          Text(
+            context.t('Guardado en este dispositivo.'),
             style: TextStyle(fontSize: 13),
           ),
         ],

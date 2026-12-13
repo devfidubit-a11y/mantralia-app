@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../app.dart';
 import '../core/preferences.dart';
 import 'practice.dart';
+import '../l10n/app_text.dart';
 
 const _bg = Color(0xFFF2F6F3);
 const _ink = Color(0xFF192F2B);
@@ -181,18 +182,19 @@ class _PersonalizationScreenState extends State<PersonalizationScreen> {
         _ => null,
       },
       children: switch (_step) {
-        0 => _intro(),
-        1 => _chooseIntention(),
-        2 => _rhythm(),
-        _ => _recommendation(),
+        0 => _intro(context),
+        1 => _chooseIntention(context),
+        2 => _rhythm(context),
+        _ => _recommendation(context),
       },
     ),
   );
 
-  List<Widget> _intro() => [
-    _title('Elige qué quieres\npracticar.', 32),
+  List<Widget> _intro(BuildContext context) => [
+    _title(context, 'Elige qué quieres\npracticar.', 32),
     const SizedBox(height: 13),
     _text(
+      context,
       'Puedes personalizar las sugerencias o explorar directamente.',
       17,
       height: 1.45,
@@ -240,14 +242,14 @@ class _PersonalizationScreenState extends State<PersonalizationScreen> {
     const SizedBox(height: 5),
     SizedBox(
       height: 44,
-      child: Center(child: _text('Puedes cambiarlo después.', 14)),
+      child: Center(child: _text(context, 'Puedes cambiarlo después.', 14)),
     ),
   ];
 
-  List<Widget> _chooseIntention() => [
-    _title('¿Qué quieres practicar?', 30),
+  List<Widget> _chooseIntention(BuildContext context) => [
+    _title(context, '¿Qué quieres practicar?', 30),
     const SizedBox(height: 19),
-    _text('Elige una intención. Puedes cambiarla después.', 17),
+    _text(context, 'Elige una intención. Puedes cambiarla después.', 17),
     const SizedBox(height: 10),
     for (final (label, description, icon) in _intentions) ...[
       _Tile(
@@ -262,12 +264,12 @@ class _PersonalizationScreenState extends State<PersonalizationScreen> {
     ],
   ];
 
-  List<Widget> _rhythm() => [
-    _title('¿Cuánto tiempo tienes?', 30),
+  List<Widget> _rhythm(BuildContext context) => [
+    _title(context, '¿Cuánto tiempo tienes?', 30),
     const SizedBox(height: 12),
-    _text('Elige una duración y un momento.', 17),
+    _text(context, 'Elige cuánto y cuándo prefieres practicar.', 17),
     const SizedBox(height: 24),
-    _text('DURACIÓN BASE', 12, weight: FontWeight.w700),
+    _text(context, 'DURACIÓN', 12, weight: FontWeight.w700),
     const SizedBox(height: 12),
     Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -289,10 +291,16 @@ class _PersonalizationScreenState extends State<PersonalizationScreen> {
                 ),
                 child: Column(
                   children: [
-                    _title('$minutes', 28),
-                    _text('MIN', 12, weight: FontWeight.w700),
+                    _title(context, '$minutes', 28),
+                    _text(context, 'MIN', 12, weight: FontWeight.w700),
                     const SizedBox(height: 4),
-                    _text(hint, 12, align: TextAlign.center, height: 1.25),
+                    _text(
+                      context,
+                      hint,
+                      12,
+                      align: TextAlign.center,
+                      height: 1.25,
+                    ),
                   ],
                 ),
               ),
@@ -302,7 +310,7 @@ class _PersonalizationScreenState extends State<PersonalizationScreen> {
       ],
     ),
     const SizedBox(height: 24),
-    _text('CUÁNDO TE ENCAJA MEJOR', 12, weight: FontWeight.w700),
+    _text(context, 'CUÁNDO TE ENCAJA MEJOR', 12, weight: FontWeight.w700),
     const SizedBox(height: 12),
     for (final time in _moments) ...[
       _Tile(
@@ -326,11 +334,11 @@ class _PersonalizationScreenState extends State<PersonalizationScreen> {
     ),
   ];
 
-  List<Widget> _recommendation() {
+  List<Widget> _recommendation(BuildContext context) {
     final (title, copy) = switch (_intention) {
       'Dormir mejor' => (
         'Pendientes de mañana',
-        'Anota un pendiente antes de dormir.',
+        'Deja por escrito un pendiente de mañana.',
       ),
       'Recuperar enfoque' => (
         'Concéntrate en una sola cosa',
@@ -351,9 +359,9 @@ class _PersonalizationScreenState extends State<PersonalizationScreen> {
       _ => ('Cuando piensas demasiado', 'Vuelve a la respiración y al cuerpo.'),
     };
     return [
-      _title('Tu primera práctica', 30),
+      _title(context, 'Tu primera práctica', 30),
       const SizedBox(height: 15),
-      _text(copy, 17),
+      _text(context, copy, 17),
       const SizedBox(height: 22),
       _Selectable(
         color: _selected,
@@ -372,13 +380,19 @@ class _PersonalizationScreenState extends State<PersonalizationScreen> {
                     horizontal: 10,
                     vertical: 4,
                   ),
-                  child: _text('HOY', 12, color: _ink, weight: FontWeight.w600),
+                  child: _text(
+                    context,
+                    'HOY',
+                    12,
+                    color: _ink,
+                    weight: FontWeight.w600,
+                  ),
                 ),
               ),
               const SizedBox(height: 5),
-              _title(title, 22),
+              _title(context, title, 22),
               const SizedBox(height: 4),
-              _text('Guía escrita · Puedes cerrar al terminar', 12),
+              _text(context, 'Guía escrita · A tu ritmo', 12),
             ],
           ),
         ),
@@ -477,11 +491,13 @@ class _PlanPreferencesScreenState extends State<PlanPreferencesScreen> {
     optional: true,
     children: [
       _title(
+        context,
         widget.topics ? '¿Qué temas\nte interesan?' : '¿Cómo está\ntu energía?',
         34,
       ),
       const SizedBox(height: 41),
       _text(
+        context,
         widget.topics
             ? 'Elige hasta dos temas para tus sugerencias.'
             : 'Piensa en cómo te sentiste esta semana.',
@@ -539,6 +555,7 @@ class _PlanPreferencesScreenState extends State<PlanPreferencesScreen> {
       ),
       SizedBox(height: widget.topics ? 38 : 29),
       _text(
+        context,
         widget.topics
             ? 'Puedes cambiar los temas después.'
             : 'Puedes cambiar esta preferencia después.',
@@ -566,7 +583,7 @@ class PlanScreen extends StatelessWidget {
         }
       },
       children: [
-        _title('Mi plan', 34),
+        _title(context, 'Mi plan', 34),
         const SizedBox(height: 16),
         _Tile(
           'Personalizar a mi ritmo',
@@ -624,87 +641,99 @@ class _OnboardingPage extends StatelessWidget {
     final safe = MediaQuery.paddingOf(context);
     final headerTop = safe.top > 56 ? safe.top + 8 : 64.0;
     final imageHeader = image != null;
-    final header = SizedBox(
-      height: 48,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            left: 0,
-            child: IconButton(
-              tooltip: 'Volver',
-              onPressed: onBack,
-              style: IconButton.styleFrom(
-                backgroundColor: imageHeader
-                    ? const Color(0xEBFFFFFF)
-                    : _raised,
-                foregroundColor: _mint,
-                minimumSize: const Size.square(44),
-              ),
-              icon: const Icon(Icons.arrow_back, size: 20),
-            ),
-          ),
-          Container(
-            width: imageHeader ? 68 : 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: imageHeader ? const Color(0xEBFFFFFF) : null,
-              borderRadius: BorderRadius.circular(28),
-            ),
-            child: SvgPicture.asset(
-              'assets/brand/welcome-mark.svg',
-              width: 32,
-              height: 32,
-              semanticsLabel: 'Mantralia',
-            ),
-          ),
-          if (label != null && onExit == null)
-            Positioned(
-              right: 0,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: imageHeader ? const Color(0xEBFFFFFF) : null,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: _text(
-                  label!,
-                  optional ? 14 : 12,
-                  weight: optional ? FontWeight.w500 : FontWeight.w700,
-                ),
-              ),
-            ),
-        ],
+    final exit = SizedBox(
+      height: 44,
+      child: TextButton(
+        onPressed: onExit,
+        style: TextButton.styleFrom(
+          minimumSize: const Size(0, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          backgroundColor: const Color(0xEBFFFFFF),
+          foregroundColor: _mint,
+        ),
+        child: Text(context.t('Ir a Hoy')),
       ),
     );
-    final navigation = onExit == null
-        ? header
-        : Column(
+    final mark = Container(
+      width: imageHeader ? 68 : 44,
+      height: 44,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: imageHeader ? const Color(0xEBFFFFFF) : null,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: SvgPicture.asset(
+        'assets/brand/welcome-mark.svg',
+        width: 32,
+        height: 32,
+        semanticsLabel: 'Mantralia',
+      ),
+    );
+    final back = IconButton(
+      tooltip: 'Volver',
+      onPressed: onBack,
+      style: IconButton.styleFrom(
+        backgroundColor: imageHeader ? const Color(0xEBFFFFFF) : _raised,
+        foregroundColor: _mint,
+        minimumSize: const Size.square(44),
+      ),
+      icon: const Icon(Icons.arrow_back, size: 20),
+    );
+    final header = SizedBox(
+      height: 48,
+      child: LayoutBuilder(
+        builder: (context, row) {
+          final width = (MediaQuery.textScalerOf(context).scale(15) * 5.2 + 20)
+              .ceilToDouble();
+          final compact =
+              onExit != null && row.maxWidth < 48 + 8 + 120 + 16 + width;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              header,
-              Row(
-                children: [
-                  if (label != null)
-                    Expanded(child: _text(label!, 12, weight: FontWeight.w700))
-                  else
-                    const Spacer(),
-                  TextButton(
-                    onPressed: onExit,
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(44, 44),
-                      backgroundColor: const Color(0xEBFFFFFF),
-                      foregroundColor: _mint,
-                    ),
-                    child: const Text('Ir a Hoy'),
-                  ),
-                ],
+              SizedBox(
+                height: 48,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // The mark sits at the exact center of the bar; the
+                    // controls float at the edges so their widths don't
+                    // shift it.
+                    Positioned.fill(child: Center(child: mark)),
+                    Positioned(left: 0, child: back),
+                    if (!compact)
+                      Positioned(
+                        right: 0,
+                        child: SizedBox(width: width, child: exit),
+                      ),
+                  ],
+                ),
               ),
+              if (compact)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: SizedBox(width: width, child: exit),
+                ),
             ],
           );
+        },
+      ),
+    );
+    final navigation = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        if (label != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: _text(
+              context,
+              label!,
+              optional ? 14 : 12,
+              weight: optional ? FontWeight.w500 : FontWeight.w700,
+            ),
+          ),
+      ],
+    );
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: imageHeader
           ? SystemUiOverlayStyle.light
@@ -878,12 +907,20 @@ class _OnboardingPage extends StatelessWidget {
   );
 }
 
-Widget _title(String text, double size) => Semantics(
+Widget _title(BuildContext context, String text, double size) => Semantics(
   header: true,
-  child: _text(text, size, color: _ink, weight: FontWeight.w600, height: 1.16),
+  child: _text(
+    context,
+    text,
+    size,
+    color: _ink,
+    weight: FontWeight.w600,
+    height: 1.16,
+  ),
 );
 
 Text _text(
+  BuildContext context,
   String text,
   double size, {
   Color color = _muted,
@@ -891,7 +928,7 @@ Text _text(
   double height = 1.4,
   TextAlign? align,
 }) => Text(
-  text,
+  context.t(text),
   textAlign: align,
   style: TextStyle(
     fontFamily: 'Manrope',
@@ -924,7 +961,7 @@ class _Action extends StatelessWidget {
         height: 1.2,
       ),
     ),
-    child: Text(label, textAlign: TextAlign.center),
+    child: Text(context.t(label), textAlign: TextAlign.center),
   );
 }
 
@@ -936,7 +973,7 @@ class _Link extends StatelessWidget {
   Widget build(BuildContext context) => TextButton(
     onPressed: onTap,
     style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
-    child: _text(label, 13, color: _mint, align: TextAlign.center),
+    child: _text(context, label, 13, color: _mint, align: TextAlign.center),
   );
 }
 
@@ -997,10 +1034,17 @@ class _Tile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _text(title, titleSize, color: _ink, weight: weight, height: 1.2),
+        _text(
+          context,
+          title,
+          titleSize,
+          color: _ink,
+          weight: weight,
+          height: 1.2,
+        ),
         if (description != null) ...[
           const SizedBox(height: 3),
-          _text(description!, descriptionSize, height: 1.3),
+          _text(context, description!, descriptionSize, height: 1.3),
         ],
       ],
     );
@@ -1049,9 +1093,9 @@ class _Tile extends StatelessWidget {
 
 void _showSaveError(BuildContext context) => ScaffoldMessenger.of(context)
     .showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'No pudimos guardar tus preferencias. Inténtalo de nuevo.',
+          context.t('No pudimos guardar tus preferencias. Inténtalo de nuevo.'),
         ),
       ),
     );

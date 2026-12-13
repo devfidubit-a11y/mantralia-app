@@ -34,13 +34,18 @@ class _MantraliaAppState extends State<MantraliaApp> {
   AuthService get _auth => widget.authService ?? _defaultAuth;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: preferences,
+    builder: (context, _) => _app(),
+  );
+
+  Widget _app() => MaterialApp(
     title: 'Mantralia',
     debugShowCheckedModeBanner: false,
     theme: mantraliaTheme(),
     themeMode: ThemeMode.light,
-    locale: const Locale('es'),
-    supportedLocales: const [Locale('es')],
+    locale: Locale(preferences.language),
+    supportedLocales: const [Locale('es'), Locale('pt', 'BR')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     initialRoute:
         widget.initialRoute ??
@@ -102,6 +107,10 @@ class _MantraliaAppState extends State<MantraliaApp> {
           preferences: preferences,
         ),
         '/mood' => MoodScreen(preferences: preferences),
+        '/mood/activity' => MoodScreen(
+          preferences: preferences,
+          byActivity: true,
+        ),
         '/meditations' => MeditationLibrary(preferences: preferences),
         '/calm' => PracticeDetail(
           practice: practiceById('rwVgo'),
@@ -170,6 +179,9 @@ const _mainTabs = {
   '/explore': 1,
   '/progress': 2,
   '/diary': 3,
+  '/steps': 3,
+  '/steps/notes': 5,
+  '/profile': 4,
 };
 
 class _MainRoute extends MaterialPageRoute<void> {

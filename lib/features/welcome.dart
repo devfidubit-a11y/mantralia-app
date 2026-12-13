@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../app.dart';
 import '../core/preferences.dart';
+import '../l10n/app_text.dart';
 
 const openingBackground = Color(0xFFF5F8F5);
 const welcomeBackground = Color(0xFFF2F6F3);
@@ -268,8 +269,8 @@ class WelcomeFrame extends StatelessWidget {
                                   ],
                                   if (onRetry case final retry?) ...[
                                     const SizedBox(height: 12),
-                                    const Text(
-                                      'No pudimos abrir Mantralia.',
+                                    Text(
+                                      context.t('No pudimos abrir Mantralia.'),
                                       style: TextStyle(color: _ink),
                                     ),
                                     _WelcomeLink('Volver a intentar', retry),
@@ -535,7 +536,7 @@ class _WelcomeOutline extends StatelessWidget {
         fontWeight: FontWeight.w600,
       ),
     ),
-    child: Text(label, textAlign: TextAlign.center),
+    child: Text(context.t(label), textAlign: TextAlign.center),
   );
 }
 
@@ -584,39 +585,44 @@ class _WelcomeHeader extends StatelessWidget {
     builder: (context, box) {
       final labelWidth = (MediaQuery.textScalerOf(context).scale(15) * 5.2 + 20)
           .ceilToDouble();
-      final compact = box.maxWidth < 48 + 120 + labelWidth + 16;
+      // Keep room for the centered lockup (174) plus an edge control on
+      // each side; otherwise the exit drops to a second row.
+      final compact =
+          box.maxWidth < 174 + 16 + 2 * (labelWidth > 48 ? labelWidth : 48);
       final exit = SizedBox(
         width: labelWidth,
         child: _WelcomeLink('Ir a Hoy', onSkip, pill: true),
       );
+      final brand = const Center(
+        child: _WelcomeBrand(width: 174, background: _pill),
+      );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              SizedBox(
-                width: 48,
-                child: onBack == null
-                    ? null
-                    : IconButton(
-                        tooltip: 'Volver',
-                        onPressed: onBack,
-                        style: IconButton.styleFrom(
-                          backgroundColor: _pill,
-                          foregroundColor: _link,
-                        ),
-                        icon: const Icon(Icons.arrow_back_rounded, size: 20),
+          SizedBox(
+            height: 48,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Brand pinned to the bar's center; the edge controls float
+                // on top so their widths never shift it.
+                Positioned.fill(child: brand),
+                if (onBack != null)
+                  Positioned(
+                    left: 0,
+                    child: IconButton(
+                      tooltip: 'Volver',
+                      onPressed: onBack,
+                      style: IconButton.styleFrom(
+                        backgroundColor: _pill,
+                        foregroundColor: _link,
                       ),
-              ),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Center(
-                  child: _WelcomeBrand(width: 174, background: _pill),
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (compact) const SizedBox(width: 48) else exit,
-            ],
+                      icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                    ),
+                  ),
+                if (!compact) Positioned(right: 0, child: exit),
+              ],
+            ),
           ),
           if (compact) ...[
             const SizedBox(height: 4),
@@ -670,7 +676,7 @@ class _WelcomeButton extends StatelessWidget {
     child: Align(
       alignment: alternative ? Alignment.centerLeft : Alignment.center,
       child: Text(
-        label,
+        context.t(label),
         textAlign: alternative ? TextAlign.start : TextAlign.center,
       ),
     ),
@@ -696,7 +702,7 @@ class _WelcomeLink extends StatelessWidget {
         fontWeight: FontWeight.w400,
       ),
     ),
-    child: Text(label, textAlign: TextAlign.center),
+    child: Text(context.t(label), textAlign: TextAlign.center),
   );
 }
 
@@ -737,8 +743,10 @@ class _WelcomePetitionState extends State<WelcomePetition> {
       if (!mounted) return;
       setState(() => saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No pudimos guardar tu petición. Inténtalo de nuevo.'),
+        SnackBar(
+          content: Text(
+            context.t('No pudimos guardar tu petición. Inténtalo de nuevo.'),
+          ),
         ),
       );
     }
@@ -746,7 +754,7 @@ class _WelcomePetitionState extends State<WelcomePetition> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Peticiones al universo')),
+    appBar: AppBar(title: Text(context.t('Peticiones al universo'))),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(24),
@@ -761,7 +769,7 @@ class _WelcomePetitionState extends State<WelcomePetition> {
           const SizedBox(height: 20),
           FilledButton(
             onPressed: saving || note.text.trim().isEmpty ? null : save,
-            child: const Text('Guardar en mi diario'),
+            child: Text(context.t('Guardar en mi diario')),
           ),
         ],
       ),

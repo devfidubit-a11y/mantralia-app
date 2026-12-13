@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/design.dart';
-import '../core/commitment.dart';
 import '../core/preferences.dart';
 import '../core/real_action.dart';
 import '../core/action_store.dart';
 import 'actions.dart';
-import 'purpose.dart';
+import 'steps.dart';
+import '../l10n/app_text.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.preferences, this.navigationTab});
@@ -66,12 +66,15 @@ class _HomeScreenState extends State<HomeScreen> {
           ActionEditor(preferences: widget.preferences, exercise: exercise),
     ),
   );
-  int get selectedTab => tab == 2 ? 3 : tab;
+  int get selectedTab => tab == 2 || tab == 5 ? 3 : tab;
+  bool get _usesEditorialPalette => tab != 2;
   Color get tabHighlight =>
-      tab == 0 ? const Color(0xFFDCE9F7) : selectedSurface;
-  Color get inactiveTabColor => tab == 0 ? const Color(0xFF57687B) : muted;
-
-  Color get tabForeground => tab == 0 ? const Color(0xFF12406F) : onAccent;
+      _usesEditorialPalette ? Colors.white : selectedSurface;
+  Color get inactiveTabColor => _usesEditorialPalette ? editorialMuted : muted;
+  Color get tabForeground =>
+      _usesEditorialPalette ? Color(0xFF080C10) : onAccent;
+  Color get tabRing =>
+      _usesEditorialPalette ? Color(0xFF080C10) : Colors.transparent;
 
   Widget _icon(String name, Color color, double size) => SvgPicture.asset(
     'assets/icons/$name.svg',
@@ -101,7 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: tab == 0 ? const Color(0xFFF5F7FA) : null,
+    backgroundColor: _usesEditorialPalette ? editorialBackground : null,
     body: SafeArea(
       child: Center(
         child: ConstrainedBox(
@@ -122,7 +125,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           preferences: widget.preferences,
                           onProgram: () => picker(program: true),
                         ),
-                        3 => diary(),
+                        3 || 5 => StepsContent(
+                          preferences: widget.preferences,
+                          notes: tab == 5,
+                          onSection: (notes) =>
+                              setState(() => tab = notes ? 5 : 3),
+                          onHome: () => setState(() => tab = 0),
+                          onProgress: () => setState(() => tab = 2),
+                        ),
                         _ => profile(),
                       },
                     ),
@@ -136,7 +146,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: BoxDecoration(
                   color: surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: lineColor),
+                  border: Border.all(
+                    color: _usesEditorialPalette ? editorialLine : lineColor,
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -146,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Semantics(
                           selected: selectedTab == id,
                           child: Tooltip(
-                            message: label,
+                            message: context.t(label),
                             child: InkWell(
                               borderRadius: BorderRadius.circular(24),
                               onTap: () {
@@ -163,6 +175,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ? tabHighlight
                                       : Colors.transparent,
                                   borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: selectedTab == id
+                                        ? tabRing
+                                        : Colors.transparent,
+                                  ),
                                 ),
                                 constraints: const BoxConstraints(
                                   minHeight: 52,
@@ -181,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ...[
                                       const SizedBox(height: 3),
                                       Text(
-                                        label,
+                                        context.t(label),
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           fontSize: 13,
@@ -214,15 +231,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final store = widget.preferences.actions;
     final active = store.active;
     final now = localDay(DateTime.now());
-    final pending = widget.preferences.journal
-        .map((entry) => entry.commitment)
-        .whereType<PurposeCommitment>()
-        .where((item) => localDay(item.when) == now)
-        .firstOrNull;
+    final pending = widget.preferences.journal.where((entry) {
+      final due = entry.task && !entry.done
+          ? entry.due
+          : entry.commitment?.when;
+      return due != null && localDay(due) == now;
+    }).firstOrNull;
     void open(String route) => Navigator.pushNamed(context, route);
-    const foreground = Color(0xFF0F1F33);
-    const secondary = Color(0xFF57687B);
-    const blue = Color(0xFF1F5E9E);
+    const foreground = editorialInk;
+    const secondary = editorialMuted;
+    const blue = editorialBlue;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -236,9 +254,9 @@ class _HomeScreenState extends State<HomeScreen> {
               excludeFromSemantics: true,
             ),
             const SizedBox(width: 10),
-            const Flexible(
+            Flexible(
               child: Text(
-                'mantralia',
+                context.t('mantralia'),
                 style: TextStyle(
                   color: foreground,
                   fontSize: 20,
@@ -256,8 +274,8 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 14),
         if (store.loadFailed)
-          const Text(
-            'No pudimos leer tu recorrido. Los datos se conservan.',
+          Text(
+            context.t('No pudimos leer tu recorrido. Los datos se conservan.'),
             style: TextStyle(color: secondary),
           ),
         if (active == null)
@@ -265,7 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
             decoration: BoxDecoration(
               color: surface,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFD5DDE7)),
+              border: Border.all(color: editorialLine),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(19),
@@ -282,13 +300,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                     child: Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           flex: 3,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '5 min · Cuerpo',
+                                context.t('5 min · Cuerpo'),
                                 style: TextStyle(
                                   color: secondary,
                                   fontSize: 13,
@@ -296,7 +314,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               SizedBox(height: 4),
                               Text(
-                                'Notar el apoyo del cuerpo',
+                                context.t('Notar el apoyo del cuerpo'),
                                 style: TextStyle(
                                   color: foreground,
                                   fontSize: 19,
@@ -313,7 +331,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             alignment: Alignment.centerRight,
                             child: FilledButton(
                               style: FilledButton.styleFrom(
-                                backgroundColor: const Color(0xFF193B3A),
+                                backgroundColor: editorialPrimary,
                                 foregroundColor: Colors.white,
                                 minimumSize: const Size(0, 48),
                                 padding: const EdgeInsets.symmetric(
@@ -321,18 +339,40 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ),
                               onPressed: () => open('/welcome/body'),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Flexible(
-                                    child: Text(
-                                      'Empezar',
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  _icon('arrow-right', Colors.white, 16),
-                                ],
+                              // At large text sizes the label and arrow
+                              // no longer fit side by side.
+                              child: LayoutBuilder(
+                                builder: (context, inner) =>
+                                    MediaQuery.textScalerOf(context).scale(14) >
+                                        22
+                                    ? Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(context.t('Empezar')),
+                                          _icon(
+                                            'arrow-right',
+                                            Colors.white,
+                                            16,
+                                          ),
+                                        ],
+                                      )
+                                    : Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              context.t('Empezar'),
+                                              textAlign: TextAlign.center,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          _icon(
+                                            'arrow-right',
+                                            Colors.white,
+                                            16,
+                                          ),
+                                        ],
+                                      ),
                               ),
                             ),
                           ),
@@ -349,7 +389,7 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                '${active.title} · ${active.statusLabel}',
+                context.t('${active.title} · ${active.statusLabel}'),
                 style: const TextStyle(color: secondary),
               ),
               const SizedBox(height: 8),
@@ -360,7 +400,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 onPressed: () =>
                     openAction(context, widget.preferences, active.id),
-                child: const Text('Continuar'),
+                child: Text(context.t('Continuar')),
               ),
             ],
           ),
@@ -369,7 +409,7 @@ class _HomeScreenState extends State<HomeScreen> {
           style: OutlinedButton.styleFrom(
             foregroundColor: foreground,
             minimumSize: const Size(0, 48),
-            side: const BorderSide(color: Color(0xFFD5DDE7)),
+            side: const BorderSide(color: editorialLine),
           ),
           onPressed: () => open('/mood'),
           child: Row(
@@ -403,8 +443,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: onAccent,
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Hacerlo, avanzar una parte o ajustarlo. Puedes registrarlo cuando quieras.',
+                Text(
+                  context.t(
+                    'Hacerlo, avanzar una parte o ajustarlo. Puedes registrarlo cuando quieras.',
+                  ),
                   style: TextStyle(color: Color(0xFF4F5E43), fontSize: 14),
                 ),
                 const SizedBox(height: 14),
@@ -424,7 +466,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: () =>
                       setState(() => store.dismissCheckIn(active.id)),
                   style: TextButton.styleFrom(foregroundColor: onAccent),
-                  child: const Text('Ahora no'),
+                  child: Text(context.t('Ahora no')),
                 ),
               ],
             ),
@@ -451,7 +493,7 @@ class _HomeScreenState extends State<HomeScreen> {
           decoration: BoxDecoration(
             color: surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFD5DDE7)),
+            border: Border.all(color: editorialLine),
           ),
           child: Row(
             children: [
@@ -459,14 +501,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Para hoy',
+                    Text(
+                      context.t('Para hoy'),
                       style: TextStyle(color: blue, fontSize: 13),
                     ),
                     Text(
                       widget.preferences.journalLoadFailed
                           ? 'No pudimos leer tus pendientes.'
-                          : pending?.action ?? 'Sin tareas para hoy',
+                          : pending?.commitment?.action ??
+                                pending?.note ??
+                                'Sin tareas para hoy',
                       style: const TextStyle(
                         color: foreground,
                         fontWeight: FontWeight.w600,
@@ -479,8 +523,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         minimumSize: const Size(44, 44),
                       ),
                       onPressed: () => setState(() => tab = 3),
-                      child: const Text(
-                        'Ver pendientes',
+                      child: Text(
+                        context.t('Ver pendientes'),
                         textAlign: TextAlign.start,
                       ),
                     ),
@@ -492,8 +536,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: 84,
                 child: TextButton(
                   style: TextButton.styleFrom(
-                    foregroundColor: foreground,
-                    backgroundColor: const Color(0xFFEAF1F8),
+                    foregroundColor: const Color(0xFF080C10),
+                    backgroundColor: Colors.white,
                     minimumSize: const Size(76, 56),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
@@ -503,13 +547,20 @@ class _HomeScreenState extends State<HomeScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  onPressed: () => open('/welcome/petition'),
+                  onPressed: () async {
+                    setState(() => tab = 5);
+                    await editStep(context, widget.preferences, notes: true);
+                  },
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _icon('notebook-pen', blue, 20),
+                      _icon('notebook-pen', const Color(0xFF080C10), 20),
                       const SizedBox(height: 3),
-                      const Text('Anotar', textAlign: TextAlign.center),
+                      Text(
+                        context.t('Anotar'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
                     ],
                   ),
                 ),
@@ -518,23 +569,36 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         const SizedBox(height: 10),
-        Row(
-          children: [
-            const Expanded(
-              child: Heading(
-                'Más formas de practicar',
-                size: 18,
-                color: foreground,
-              ),
-            ),
-            TextButton(
+        LayoutBuilder(
+          builder: (context, row) {
+            final stacked =
+                MediaQuery.textScalerOf(context).scale(14) > 20 ||
+                row.maxWidth < 300;
+            final title = const Heading(
+              'Más formas de practicar',
+              size: 18,
+              color: foreground,
+            );
+            final link = TextButton(
               onPressed: () => setState(() => tab = 1),
-              child: const Text(
-                'Ver todas',
+              child: Text(
+                context.t('Ver todas'),
                 style: TextStyle(color: blue, fontWeight: FontWeight.w700),
               ),
-            ),
-          ],
+            );
+            // At large text sizes both labels no longer share one line.
+            return stacked
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [title, link],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: title),
+                      link,
+                    ],
+                  );
+          },
         ),
         LayoutBuilder(
           builder: (context, box) {
@@ -547,62 +611,68 @@ class _HomeScreenState extends State<HomeScreen> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final (label, route, icon, color, tint) in const [
+                for (final (label, route, icon, backdrop) in const [
                   (
                     'Meditar',
                     '/meditations',
                     'flower-2',
-                    blue,
-                    Color(0xFFE6EFFA),
+                    'today-meditate-backdrop',
                   ),
                   (
                     'Escribir',
                     '/welcome/petition',
                     'notebook-pen',
-                    Color(0xFF5B4FA8),
-                    Color(0xFFF0ECFA),
+                    'today-write-backdrop',
                   ),
-                  (
-                    'Actuar',
-                    '/actions',
-                    'list-checks',
-                    blue,
-                    Color(0xFFE6EFFA),
-                  ),
+                  ('Actuar', '/actions', 'list-checks', 'today-act-backdrop'),
                   (
                     'Rituales',
                     '/purpose',
                     'sparkles',
-                    Color(0xFF96650F),
-                    Color(0xFFFAEFDB),
+                    'today-rituals-backdrop',
                   ),
                 ])
                   SizedBox(
                     width: (box.maxWidth - 8 * (columns - 1)) / columns,
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        backgroundColor: surface,
-                        foregroundColor: foreground,
+                        backgroundColor: Colors.white,
+                        foregroundColor: const Color(0xFF080C10),
                         minimumSize: const Size(0, 48),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 3,
-                          vertical: 6,
+                          vertical: 10,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                         ),
-                        side: const BorderSide(color: Color(0xFFD5DDE7)),
+                        side: const BorderSide(color: editorialLine),
                       ),
                       onPressed: () => open(route),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _iconTile(icon, color, tint, size: 28, glyphSize: 20),
-                          const SizedBox(height: 3),
+                          Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              SvgPicture.asset(
+                                'assets/icons/$backdrop.svg',
+                                key: ValueKey(backdrop),
+                                width: 56,
+                                height: 44,
+                                excludeFromSemantics: true,
+                              ),
+                              _icon(icon, const Color(0xFF080C10), 24),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
                           Text(
-                            label,
+                            context.t(label),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 13),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ],
                       ),
@@ -678,15 +748,18 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Heading(title, size: index == 0 ? 23 : 17),
+          Heading(title, size: index == 0 ? 23 : 17, color: editorialInk),
           const SizedBox(height: 4),
-          Text(subtitle, style: const TextStyle(fontSize: 13)),
+          Text(
+            subtitle,
+            style: const TextStyle(fontSize: 13, color: editorialMuted),
+          ),
           if (index == 0) ...[
             const SizedBox(height: 6),
-            const Text(
-              'Ver meditaciones →',
+            Text(
+              context.t('Ver meditaciones →'),
               style: TextStyle(
-                color: accent,
+                color: editorialBlue,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),
@@ -696,7 +769,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
     return Material(
-      color: index == 0 ? paper : surface,
+      color: index == 0 ? editorialTint : surface,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -742,21 +815,32 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 16),
-        const Heading('Explorar'),
+        const Heading('Explorar', color: editorialInk),
         const SizedBox(height: 14),
         TextField(
           controller: search,
+          style: const TextStyle(color: editorialInk),
+          cursorColor: editorialBlue,
           onChanged: (value) => setState(() => query = value),
           decoration: InputDecoration(
             hintText: 'Buscar práctica o tema',
-            fillColor: raisedSurface,
-            prefixIcon: const Icon(Icons.search),
+            fillColor: surface,
+            hintStyle: const TextStyle(color: editorialMuted),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: const BorderSide(color: editorialLine),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: const BorderSide(color: editorialBlue, width: 2),
+            ),
+            prefixIcon: const Icon(Icons.search, color: editorialBlue),
             suffixIcon: query.isEmpty
                 ? null
                 : IconButton(
                     tooltip: 'Borrar búsqueda',
                     onPressed: clear,
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(Icons.close, color: editorialMuted),
                   ),
           ),
         ),
@@ -765,14 +849,25 @@ class _HomeScreenState extends State<HomeScreen> {
         if (term.isEmpty) ...[
           const SizedBox(height: 12),
           OutlinedButton(
+            style: _exploreButtonStyle,
             onPressed: () => Navigator.pushNamed(context, '/mood'),
-            child: const Text('Ayúdame a elegir'),
+            child: Text(context.t('Ayúdame a elegir')),
           ),
         ],
         const SizedBox(height: 12),
         if (results.isEmpty) ...[
-          const Text('No encontramos esa práctica.'),
-          SecondaryButton('Ver todo', onPressed: clear),
+          Text(
+            context.t('No encontramos esa práctica.'),
+            style: TextStyle(color: editorialMuted),
+          ),
+          TextButton(
+            onPressed: clear,
+            style: TextButton.styleFrom(
+              foregroundColor: editorialBlue,
+              minimumSize: const Size(44, 44),
+            ),
+            child: Text(context.t('Ver todo')),
+          ),
         ],
         LayoutBuilder(
           builder: (context, box) => Wrap(
@@ -795,14 +890,16 @@ class _HomeScreenState extends State<HomeScreen> {
             spacing: 12,
             children: [
               OutlinedButton(
+                style: _exploreButtonStyle,
                 onPressed: () => Navigator.pushNamed(context, '/meditations'),
-                child: const Text('Todas las guías'),
+                child: Text(context.t('Todas las guías')),
               ),
-              const Tooltip(
+              Tooltip(
                 message: 'Todavía no disponible',
                 child: OutlinedButton(
+                  style: _exploreButtonStyle,
                   onPressed: null,
-                  child: Text('Profesionales'),
+                  child: Text(context.t('Profesionales')),
                 ),
               ),
             ],
@@ -811,6 +908,11 @@ class _HomeScreenState extends State<HomeScreen> {
       ],
     );
   }
+
+  ButtonStyle get _exploreButtonStyle => OutlinedButton.styleFrom(
+    foregroundColor: editorialBlue,
+    side: const BorderSide(color: editorialLine),
+  );
 
   Widget _collection(int index) {
     final prosperity = index == 3;
@@ -822,17 +924,21 @@ class _HomeScreenState extends State<HomeScreen> {
             IconButton(
               tooltip: 'Volver a Explorar',
               onPressed: () => collectionHistory?.remove(),
-              icon: const Icon(Icons.arrow_back),
+              icon: const Icon(Icons.arrow_back, color: editorialBlue),
             ),
-            const Text('EXPLORAR'),
+            Text(
+              context.t('EXPLORAR'),
+              style: TextStyle(color: editorialMuted),
+            ),
           ],
         ),
         const SizedBox(height: 12),
-        Heading(categories[index].$1),
+        Heading(categories[index].$1, color: editorialInk),
         Text(
           prosperity
               ? 'Dale forma a un proyecto que te importa.'
               : 'Reconoce qué te sostiene en la vida cotidiana.',
+          style: const TextStyle(color: editorialMuted),
         ),
         const SizedBox(height: 16),
         Card(
@@ -855,18 +961,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     Heading(
                       prosperity ? 'Tu próximo paso' : 'Tres cosas que valoras',
                       size: 24,
+                      color: editorialInk,
                     ),
                     const SizedBox(height: 6),
                     Text(
                       prosperity
                           ? 'Elige una tarea pequeña que acerque tu proyecto a lo que deseas.'
                           : 'Trae a la memoria un gesto, una persona o algo cotidiano que apreciaste hoy.',
+                      style: const TextStyle(color: editorialMuted),
                     ),
                     if (prosperity)
                       TextButton(
                         onPressed: () =>
                             Navigator.pushNamed(context, '/actions'),
-                        child: const Text('Explorar acciones →'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: editorialBlue,
+                        ),
+                        child: Text(context.t('Explorar acciones →')),
                       ),
                   ],
                 ),
@@ -878,230 +989,341 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget diary() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      const ScreenHeader(label: 'MI DIARIO'),
-      const SizedBox(height: 24),
-      const Heading('Aquí queda\nlo que importa.'),
-      const SizedBox(height: 12),
-      const Text('Tus reflexiones y pequeños pasos, solo para ti.'),
-      const SizedBox(height: 24),
-      if (widget.preferences.journalLoadFailed ||
-          widget.preferences.actions.loadFailed)
-        const LumaCard(
-          child: Text(
-            'No pudimos leer todos tus registros. Se conservan para reintentar cuando vuelvas a abrir la app.',
-          ),
+  Widget profile() {
+    final name = widget.preferences.profileName;
+    return Column(
+      key: const ValueKey('profile-qRfdx'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 36),
+        const Heading('Tú', color: editorialInk, size: 36),
+        const SizedBox(height: 5),
+        Text(
+          context.t('Tu perfil, tu práctica y tus preferencias.'),
+          style: TextStyle(color: editorialMuted),
         ),
-      if (widget.preferences.actions.items.isEmpty &&
-          widget.preferences.journal.isEmpty) ...[
-        const LumaCard(
-          light: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Heading(
-                'Tu historia empieza\ncon una experiencia.',
-                size: 27,
-                color: onAccent,
-              ),
-              SizedBox(height: 14),
-              Text(
-                'Los compromisos guardados, los pasos realizados y tus notas aparecerán aquí.',
-                style: TextStyle(color: Color(0xFF4F5E43)),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 20),
-        PrimaryButton('Elegir un paso pequeño', onPressed: () => picker()),
-      ],
-      for (final item in widget.preferences.actions.items)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: _historyCard(
-            item.title,
-            '${item.statusLabel} · Registrada por ti',
-            item.action,
-            () => openAction(context, widget.preferences, item.id),
-          ),
-        ),
-      for (final entry in widget.preferences.journal)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: _historyCard(
-            entry.practice,
-            MaterialLocalizations.of(context).formatMediumDate(entry.createdAt),
-            entry.commitment?.action ??
-                [
-                  if (entry.feeling != null) entry.feeling!,
-                  if (entry.note.isNotEmpty) entry.note,
-                ].join('\n'),
-            entry.commitment == null
-                ? null
-                : () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => CommitmentDetail(
-                        entry: entry,
-                        preferences: widget.preferences,
+        const SizedBox(height: 18),
+        _profileCard([
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final compact =
+                    constraints.maxWidth < 290 ||
+                    MediaQuery.textScalerOf(context).scale(14) > 19;
+                final identity = Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 26,
+                      backgroundColor: editorialSelection,
+                      foregroundColor: editorialSelectionInk,
+                      child: Text(
+                        name.isEmpty
+                            ? 'M'
+                            : name.characters.first.toUpperCase(),
                       ),
                     ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Heading(
+                            name.isEmpty ? 'Mi perfil' : name,
+                            color: editorialInk,
+                            size: 19,
+                          ),
+                          Text(
+                            context.t('Tu espacio personal'),
+                            style: TextStyle(
+                              color: editorialMuted,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+                final edit = TextButton(
+                  style: TextButton.styleFrom(
+                    backgroundColor: surface,
+                    foregroundColor: editorialBlue,
+                    minimumSize: const Size(0, 44),
                   ),
-            trailing: IconButton(
-              tooltip: 'Eliminar nota',
-              onPressed: () => deleteEntry(entry),
-              icon: const Icon(Icons.delete_outline_rounded, color: muted),
+                  onPressed: _editProfile,
+                  child: Text(
+                    context.t('Editar perfil'),
+                    textAlign: TextAlign.center,
+                  ),
+                );
+                if (compact) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [identity, const SizedBox(height: 8), edit],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: identity),
+                    const SizedBox(width: 8),
+                    SizedBox(width: 132, child: edit),
+                  ],
+                );
+              },
             ),
           ),
-        ),
-      const SizedBox(height: 18),
-      const Text(
-        'Guardado en este dispositivo. Los compromisos elegidos no cuentan como acciones realizadas.',
-        style: TextStyle(fontSize: 13),
-      ),
-    ],
-  );
-
-  Widget _historyCard(
-    String title,
-    String status,
-    String description,
-    VoidCallback? onTap, {
-    Widget? trailing,
-  }) => Material(
-    color: surface,
-    borderRadius: BorderRadius.circular(22),
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        ], color: editorialTint),
+        const SizedBox(height: 20),
+        const Heading('Tu práctica', size: 20, color: editorialInk),
+        const SizedBox(height: 8),
+        _profileCard([
+          _profileRow(
+            'Mi plan de práctica',
+            'Encuentra tus prácticas recomendadas.',
+            'calendar-check',
+            onTap: () => Navigator.pushNamed(context, '/plan'),
+          ),
+        ]),
+        const SizedBox(height: 20),
+        const Heading('Accesos rápidos', size: 20, color: editorialInk),
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    status,
-                    style: const TextStyle(fontSize: 11, color: accent),
-                  ),
-                ),
-                ?trailing,
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: ink,
+            Expanded(child: _profileShortcut('Avisos', 'bell')),
+            const SizedBox(width: 6),
+            Expanded(
+              child: _profileShortcut(
+                'Anotaciones',
+                'book-open',
+                onTap: () => setState(() => tab = 5),
               ),
             ),
-            if (description.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Text(description, style: const TextStyle(fontSize: 14)),
-            ],
+            const SizedBox(width: 6),
+            Expanded(child: _profileShortcut('Guardadas', 'bookmark')),
           ],
         ),
-      ),
-    ),
-  );
+        const SizedBox(height: 20),
+        const Heading('Preferencias y cuenta', size: 20, color: editorialInk),
+        const SizedBox(height: 8),
+        _profileCard([
+          _profileRow(
+            'Idioma',
+            widget.preferences.language == 'pt'
+                ? 'Português (Brasil)'
+                : 'Español',
+            'settings',
+            onTap: _chooseLanguage,
+          ),
+        ]),
+        const SizedBox(height: 6),
+        _profileCard([
+          _profileRow(
+            'Configuración',
+            'Avisos, audio y privacidad.',
+            'settings',
+          ),
+        ]),
+        const SizedBox(height: 6),
+        _profileCard([
+          _profileRow(
+            'Suscripción y compras',
+            'Consulta tu plan y gestiona tus compras.',
+            'badge-check',
+          ),
+        ]),
+        const SizedBox(height: 6),
+        _profileCard([
+          _profileRow(
+            'Mi espacio de creador',
+            'Un espacio para compartir tu experiencia.',
+            'briefcase',
+          ),
+        ]),
+      ],
+    );
+  }
 
-  Future<void> deleteEntry(JournalEntry entry) async {
-    final yes = await showDialog<bool>(
+  Widget _profileShortcut(String label, String icon, {VoidCallback? onTap}) =>
+      _profileCard([
+        InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            width: double.infinity,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+              child: Column(
+                children: [
+                  _icon(icon, editorialBlue, 20),
+                  const SizedBox(height: 4),
+                  Text(
+                    context.t(label),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: editorialInk,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    onTap == null ? context.t('No disponible') : ' ',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: editorialMuted, fontSize: 10),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ]);
+
+  Future<void> _chooseLanguage() async {
+    final value = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(context.t('Idioma')),
+        children: [
+          for (final (code, label) in const [
+            ('es', 'Español'),
+            ('pt', 'Português (Brasil)'),
+          ])
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, code),
+              child: Row(
+                children: [
+                  Expanded(child: Text(label)),
+                  if (widget.preferences.language == code)
+                    const Icon(Icons.check, size: 20),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (!mounted || value == null) return;
+    try {
+      await widget.preferences.setLanguage(value);
+    } on StateError {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('No se pudo guardar el idioma.'))),
+      );
+    }
+  }
+
+  Future<void> _editProfile() async {
+    var name = widget.preferences.profileName;
+    final value = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('¿Eliminar esta nota?'),
-        content: const Text('Esta acción elimina la nota de este dispositivo.'),
+        title: Text(context.t('Editar perfil')),
+        content: TextFormField(
+          initialValue: name,
+          maxLength: 40,
+          decoration: const InputDecoration(labelText: 'Nombre visible'),
+          onChanged: (value) => name = value,
+        ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            onPressed: () => Navigator.pop(context),
+            child: Text(context.t('Cancelar')),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Eliminar'),
+            onPressed: () => Navigator.pop(context, name),
+            child: Text(context.t('Guardar')),
           ),
         ],
       ),
     );
-    if (yes != true) return;
+    if (!mounted || value == null) return;
     try {
-      await widget.preferences.deleteEntry(entry);
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No pudimos eliminar tu nota. Inténtalo de nuevo.'),
-          ),
-        );
-      }
+      await widget.preferences.saveProfileName(value);
+    } on StateError {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.t('No se pudo guardar el nombre.'))),
+      );
     }
   }
 
-  Widget profile() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      const ScreenHeader(label: 'TU ESPACIO'),
-      const SizedBox(height: 24),
-      const Heading('A tu manera.\nA tu ritmo.'),
-      const SizedBox(height: 12),
-      const Text(
-        'Un espacio para tus prácticas, tus decisiones y lo que quieres recordar.',
-      ),
-      const SizedBox(height: 24),
-      const LumaCard(
-        light: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.person_outline_rounded, color: onAccent, size: 34),
-            SizedBox(height: 14),
-            Heading('Tu espacio personal', size: 25, color: onAccent),
-            SizedBox(height: 10),
-            Text(
-              'Estás explorando sin cuenta. Tus datos se guardan en este dispositivo.',
-              style: TextStyle(color: Color(0xFF4F5E43)),
+  Widget _profileCard(List<Widget> rows, {Color color = surface}) => Material(
+    color: color,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(18),
+      side: const BorderSide(color: editorialLine),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      children: [
+        for (var i = 0; i < rows.length; i++) ...[
+          if (i > 0)
+            const Divider(
+              height: 1,
+              color: editorialLine,
+              indent: 14,
+              endIndent: 14,
             ),
+          rows[i],
+        ],
+      ],
+    ),
+  );
+
+  Widget _profileRow(
+    String title,
+    String subtitle,
+    String icon, {
+    VoidCallback? onTap,
+  }) => InkWell(
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          _iconTile(
+            icon,
+            editorialBlue,
+            editorialTint,
+            size: 40,
+            glyphSize: 22,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.t(title),
+                  style: const TextStyle(
+                    color: editorialInk,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  context.t(
+                    onTap == null ? '$subtitle No disponible.' : subtitle,
+                  ),
+                  style: const TextStyle(color: editorialMuted, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          if (onTap != null) ...[
+            const SizedBox(width: 8),
+            _icon('chevron-right', editorialBlue, 18),
           ],
-        ),
+        ],
       ),
-      const SizedBox(height: 20),
-      _link(
-        'Mi plan',
-        widget.preferences.intention ?? 'Intención, energía y temas',
-        Icons.tune_rounded,
-        () => Navigator.pushNamed(context, '/plan'),
-      ),
-      _link(
-        'Mi diario',
-        'Tus notas y pasos registrados',
-        Icons.menu_book_outlined,
-        () => setState(() => tab = 3),
-      ),
-      _link(
-        'Mi progreso',
-        'Prácticas y pasos por separado',
-        Icons.bar_chart_rounded,
-        () => setState(() => tab = 2),
-      ),
-      _link(
-        'Iniciar sesión',
-        'Acceso por cuenta aún pendiente de conexión',
-        Icons.person_outline_rounded,
-        () => Navigator.pushNamed(context, '/login'),
-      ),
-    ],
+    ),
   );
 
   Widget _link(
     String title,
     String subtitle,
-    Object icon,
+    String icon,
     VoidCallback onTap,
   ) => Container(
     decoration: const BoxDecoration(
@@ -1110,23 +1332,20 @@ class _HomeScreenState extends State<HomeScreen> {
     child: InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: icon is String ? 11 : 18),
+        padding: const EdgeInsets.symmetric(vertical: 11),
         child: Row(
           children: [
-            if (icon is String)
-              _iconTile(
-                icon,
-                icon == 'notebook-pen'
-                    ? const Color(0xFF5B4FA8)
-                    : const Color(0xFF914626),
-                icon == 'notebook-pen'
-                    ? const Color(0xFFE1DEF6)
-                    : const Color(0xFFF8DDD0),
-                size: 38,
-                glyphSize: 24,
-              )
-            else
-              Icon(icon as IconData, color: accent, size: 22),
+            _iconTile(
+              icon,
+              icon == 'notebook-pen'
+                  ? const Color(0xFF5B4FA8)
+                  : const Color(0xFF914626),
+              icon == 'notebook-pen'
+                  ? const Color(0xFFE1DEF6)
+                  : const Color(0xFFF8DDD0),
+              size: 38,
+              glyphSize: 24,
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -1146,10 +1365,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            if (icon is String)
-              _icon('arrow-up-right', const Color(0xFF1F5E9E), 18)
-            else
-              const Icon(Icons.north_east_rounded, color: muted, size: 18),
+            _icon('arrow-up-right', editorialBlue, 18),
           ],
         ),
       ),
@@ -1179,12 +1395,18 @@ class ProgressContent extends StatelessWidget {
         const SizedBox(height: 24),
         const Heading('Tu recorrido,\na tu ritmo.'),
         const SizedBox(height: 12),
-        const Text('Lo que practicas y lo que haces tienen su propio espacio.'),
+        Text(
+          context.t(
+            'Lo que practicas y lo que haces tienen su propio espacio.',
+          ),
+        ),
         const SizedBox(height: 24),
         if (store.loadFailed)
-          const LumaCard(
+          LumaCard(
             child: Text(
-              'No pudimos leer tu recorrido. Tus datos se conservan. Vuelve a abrir la app para reintentar.',
+              context.t(
+                'No pudimos leer tu recorrido. Tus datos se conservan. Vuelve a abrir la app para reintentar.',
+              ),
             ),
           )
         else ...[
@@ -1193,8 +1415,8 @@ class ProgressContent extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'ESTA SEMANA',
+                Text(
+                  context.t('ESTA SEMANA'),
                   style: TextStyle(
                     color: Color(0xFF4F5E43),
                     fontSize: 11,
@@ -1218,8 +1440,10 @@ class ProgressContent extends StatelessWidget {
                   style: TextStyle(color: onAccent),
                 ),
                 const SizedBox(height: 18),
-                const Text(
-                  'Registros declarados por ti. No representan una puntuación de bienestar.',
+                Text(
+                  context.t(
+                    'Registros declarados por ti. No representan una puntuación de bienestar.',
+                  ),
                   style: TextStyle(color: Color(0xFF4F5E43), fontSize: 12),
                 ),
               ],
@@ -1272,15 +1496,19 @@ class ProgressContent extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            '${store.items.where((a) => a.status == ActionStatus.partial).length} pasos con avance parcial conservado',
+            context.t(
+              '${store.items.where((a) => a.status == ActionStatus.partial).length} pasos con avance parcial conservado',
+            ),
             style: const TextStyle(fontSize: 14),
           ),
         ],
         const SizedBox(height: 28),
         const Heading('Volver también\nes continuar.', size: 26),
         const SizedBox(height: 12),
-        const Text(
-          'Tu historial permanece después de una pausa. Descansar, pedir apoyo y aprender también tienen un lugar aquí.',
+        Text(
+          context.t(
+            'Tu historial permanece después de una pausa. Descansar, pedir apoyo y aprender también tienen un lugar aquí.',
+          ),
         ),
         const SizedBox(height: 22),
         PrimaryButton('Explorar las siete experiencias', onPressed: onProgram),
