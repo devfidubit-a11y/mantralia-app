@@ -1,340 +1,496 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
+import '../core/content.dart';
 import '../core/design.dart';
 import '../core/preferences.dart';
-import 'practice.dart';
-import '../l10n/app_text.dart';
 
-const _image = Practice(
-  id: "u3BrS",
-  category: "5 MIN · GUÍA ESCRITA",
-  title: "La imagen del día",
-  guideTitle: "La imagen del día",
-  description: "Describe una imagen y lo que asocias con ella.",
-  image: "assets/images/mood-image.webp",
-  stages: [
-    (
-      "01",
-      "Elige una imagen que te haya llamado la atención hoy: algo que viste, un color, una cara.",
-    ),
-    ("02", "Descríbela con detalle, sin interpretarla."),
-    (
-      "03",
-      "Anota qué notas al verla: una emoción, una sensación o ninguna diferencia.",
-    ),
-    ("04", "Quédate con la imagen, sin exigir una conclusión."),
-  ],
-);
-
-const _step = Practice(
-  id: "XGFJK",
-  category: "5 MIN · GUÍA ESCRITA",
-  title: "Primer paso de 5 minutos",
-  guideTitle: "Primer paso de 5 minutos",
-  description: "Cinco minutos, no el proyecto entero.",
-  image: "assets/images/mood-first-step.webp",
-  stages: [
-    ("01", "Elige la tarea. Pon cinco minutos en el temporizador."),
-    (
-      "02",
-      "Siéntate y empieza por lo más pequeño: abrir, escribir el título, leer la primera línea.",
-    ),
-    (
-      "03",
-      "Cuando suene el temporizador, decide si sigues o paras. Las dos opciones valen.",
-    ),
-    ("04", "Puedes retomarlo con un paso pequeño."),
-  ],
-);
-
-const _compassion = Practice(
-  id: "LryAK",
-  category: "5 MIN · GUÍA ESCRITA",
-  title: "Compasión breve",
-  guideTitle: "Compasión breve",
-  description:
-      "Escribe una frase respetuosa sobre una dificultad que hayas tenido.",
-  image: "assets/images/mood-compassion.webp",
-  stages: [
-    ("01", "Piensa en algo que te estás reprochando."),
-    ("02", "Imagina que te lo cuenta alguien que quieres. ¿Qué le dirías?"),
-    ("03", "Ahora dítelo a ti, con las mismas palabras."),
-    ("04", "Puedes reconocer lo ocurrido y tratarte con respeto."),
-    (
-      "05",
-      "Elige una frase que te resulte creíble, como «Puedo probar otra vez».",
-    ),
-  ],
-);
-
-const _writing = Practice(
-  id: "G7btS",
-  category: "3 MIN · GUÍA ESCRITA",
-  title: "Escribir durante tres minutos",
-  guideTitle: "Escribir durante tres minutos",
-  description: "Escribe una frase que quieras recordar.",
-  image: "assets/images/mood-writing.webp",
-  stages: [
-    (
-      "01",
-      "Escribe durante tres minutos sin parar y sin borrar. Si no sabes qué escribir, escribe «no sé qué escribir» y sigue.",
-    ),
-    (
-      "02",
-      "No necesitas encontrar una buena idea. Puedes anotar las palabras que se te ocurran.",
-    ),
-    (
-      "03",
-      "Cuando termines, subraya una frase. No la mejores: solo reconócela.",
-    ),
-    ("04", "Esa frase puede servirte para elegir una acción."),
-  ],
-);
-
-const _close = Practice(
-  id: "jiJ2T",
-  category: "3 MIN · GUÍA ESCRITA",
-  title: "Cerrar el día",
-  guideTitle: "Cerrar el día",
-  description: "Haz esta práctica antes de acostarte, en un lugar seguro.",
-  image: "assets/images/mood-close.webp",
-  stages: [("01", "Escribe una cosa que hiciste hoy.")],
-);
-
-const _moods = [
-  ('En calma', '5 min', 'leaf', Color(0xFFCDE4D8), Color(0xFF255747), _image),
-  ('Con energía', '5 min', 'sun', Color(0xFFF0E7C6), Color(0xFF66582B), _step),
-  (
-    'Con estrés',
-    '1 min',
-    'wind',
-    Color(0xFFD4E6E8),
-    Color(0xFF32565D),
-    welcomeMinutePractice,
-  ),
-  (
-    'Triste',
-    '5 min',
-    'cloud-rain',
-    Color(0xFFDCE6EE),
-    Color(0xFF3F596B),
-    _compassion,
-  ),
-  (
-    'Con cansancio',
-    '5 min',
-    'moon',
-    Color(0xFFE8E2EF),
-    Color(0xFF554F68),
-    welcomeBodyPractice,
-  ),
-  (
-    'No sé aún',
-    '3 min',
-    'circle-help',
-    Color(0xFFE1EBDF),
-    Color(0xFF405C47),
-    _writing,
-  ),
+const _methodTiles = [
+  ('Método Silva', '10 prácticas', 'psychology', '/silva'),
+  ('Visualización Silva', 'Ensayo mental', 'visibility', '/silva/visual'),
+  ('Horas espejo', 'Rituales', 'schedule', '/mirror'),
+  ('Frecuencias', 'Sonidos', 'waves', '/frequencies'),
+  ('Chakras', '7 centros', 'spa', '/chakras'),
+  ('Ciclo lunar', '4 fases', 'dark_mode', '/lunar'),
 ];
 
-const _activities = [
-  ('Parar un momento', 'pause', welcomeMinutePractice),
-  ('Empezar una tarea', 'play', _step),
-  ('Anotar lo que pienso', 'pen-line', _writing),
-  ('Cerrar el día', 'moon', _close),
-];
-
-class MoodScreen extends StatelessWidget {
-  const MoodScreen({
+class HomeContent extends StatelessWidget {
+  const HomeContent({
     super.key,
     required this.preferences,
-    this.byActivity = false,
+    required this.onTab,
   });
   final Preferences preferences;
-  final bool byActivity;
-
-  void _open(BuildContext context, Practice practice) => Navigator.push(
-    context,
-    MaterialPageRoute<void>(
-      builder: (_) =>
-          WrittenGuide(practice: practice, preferences: preferences),
-    ),
-  );
+  final ValueChanged<int> onTab;
 
   @override
-  Widget build(BuildContext context) => ScreenFrame(
-    color: const Color(0xFFF0F5F3),
-    footer: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) {
+    final streak = preferences.journeyCount('streak');
+    final minutes = preferences.journeyCount('minutes');
+    final practicesDone = preferences.journeyCount('practices');
+    final level = 1 + practicesDone ~/ 3;
+    return ScreenScroll(
+      gap: 19,
       children: [
-        if (byActivity)
-          PrimaryButton(
-            'No sé · Empezar con 1 minuto',
-            onPressed: () => _open(context, welcomeMinutePractice),
-          )
-        else
-          PrimaryButton(
-            'Elegir por actividad',
-            onPressed: () => Navigator.pushNamed(context, '/mood/activity'),
-          ),
-        SecondaryButton(
-          'Ver todas las prácticas',
-          onPressed: () => Navigator.pushNamed(context, '/meditations'),
+        HeaderRow(
+          eyebrow: 'TU MOMENTO DE HOY',
+          title: 'Hola, ${_firstName(preferences.displayName)}',
+          subtitle: '¿Qué necesitas hoy?',
+        ),
+        _Hero(onStart: () => _open(context, '/wishes')),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SectionTitle('Para ti'),
+            const SizedBox(height: 8),
+            _RecommendedCard(
+              onTap: () =>
+                  _open(context, '/player', practiceById('afirmacion')),
+            ),
+          ],
+        ),
+        Panel(
+          children: [
+            ListRow(
+              icon: 'play_circle',
+              title: 'Haz algo por ti',
+              subtitle: 'Siete acciones breves',
+              onTap: () => _open(context, '/actions'),
+            ),
+            ListRow(
+              icon: 'star',
+              title: 'Mis pasos',
+              subtitle: 'Revisa tus avances',
+              onTap: () => _open(context, '/actions/history'),
+            ),
+          ],
+        ),
+        _Metrics(
+          streak: streak,
+          minutes: minutes,
+          level: level,
+          progress: (practicesDone % 3) / 3,
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SectionTitle('Métodos', trailing: '6 rutas'),
+            const SizedBox(height: 8),
+            for (var i = 0; i < _methodTiles.length; i += 2)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  children: [
+                    Expanded(child: _method(context, _methodTiles[i])),
+                    const SizedBox(width: 10),
+                    Expanded(child: _method(context, _methodTiles[i + 1])),
+                  ],
+                ),
+              ),
+          ],
         ),
       ],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          height: 48,
-          child: LayoutBuilder(
-            builder: (context, bar) => Stack(
-              alignment: Alignment.center,
-              children: [
-                // The mark stays pinned to the bar's center; the title and
-                // the back button float around it.
-                Center(
-                  child: SvgPicture.asset(
-                    'assets/brand/mark-light.svg',
-                    width: 28,
-                    height: 28,
-                    excludeFromSemantics: true,
-                  ),
-                ),
-                Positioned(
-                  left: 0,
-                  child: IconButton.filledTonal(
-                    tooltip: 'Volver',
-                    icon: _glyph('chevron-left', ink),
-                    onPressed: () {
-                      final nav = Navigator.of(context);
-                      if (nav.canPop()) {
-                        nav.pop();
-                      } else {
-                        nav.pushReplacementNamed('/home');
-                      }
-                    },
-                  ),
-                ),
-                Positioned(
-                  left: 56,
-                  child: SizedBox(
-                    width: (bar.maxWidth - 56 * 2 - 16).clamp(0.0, 200.0),
-                    child: Text(
-                      context.t('Elegir práctica'),
+    );
+  }
+
+  Widget _method(BuildContext context, (String, String, String, String) tile) {
+    final (title, meta, icon, route) = tile;
+    return Semantics(
+      button: true,
+      label: '$title, $meta',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(17),
+        onTap: () => _open(context, route),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: M3.card,
+            borderRadius: BorderRadius.circular(17),
+          ),
+          child: Row(
+            children: [
+              IconBadge(
+                icon: icon,
+                color: M3.badgeIcon,
+                background: M3.badge,
+                size: 36,
+                radius: 12,
+                iconSize: 22,
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFFF6F7F5),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        height: 1.15,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: M3.dim,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        height: 1.15,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 4),
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFF141A1F),
+                  border: Border.all(color: const Color(0x85F6E1BA)),
+                ),
+                child: const Glyph(
+                  'arrow_outward',
+                  color: Color(0xFFFFF3D7),
+                  size: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String _firstName(String name) => name.trim().split(RegExp(r'\s+')).first;
+
+void _open(BuildContext context, String route, [Object? args]) =>
+    Navigator.pushNamed(context, route, arguments: args);
+
+class _Hero extends StatelessWidget {
+  const _Hero({required this.onStart});
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 212),
+    child: Cover(
+      image: 'home_hero',
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            runSpacing: 8,
+            children: [
+              GlassPill(
+                icon: 'spa',
+                label: 'RITUAL DE HOY',
+                iconColor: Color(0xFFD7ECCB),
+              ),
+            ],
+          ),
+          const SizedBox(height: 28),
+          const Text(
+            'Una intención para hoy',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 23,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.7,
+              height: 1.04,
+            ),
+          ),
+          const SizedBox(height: 7),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            runSpacing: 8,
+            children: [
+              const Text(
+                'Petición guiada',
+                style: TextStyle(
+                  color: Color(0xFFF0F2EF),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Semantics(
+                button: true,
+                label: 'Escribir una petición',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: onStart,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 13,
+                      vertical: 9,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD0EDC5),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Glyph('play_arrow', color: Color(0xFF163529), size: 16),
+                        SizedBox(width: 7),
+                        Flexible(
+                          child: Text(
+                            'Escribir mi petición',
+                            style: TextStyle(
+                              color: Color(0xFF163529),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _RecommendedCard extends StatelessWidget {
+  const _RecommendedCard({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'Afirmación de prosperidad, 8 minutos',
+    child: InkWell(
+      borderRadius: BorderRadius.circular(19),
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 74),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: M3.card,
+          borderRadius: BorderRadius.circular(19),
+        ),
+        child: Row(
+          children: [
+            const IconBadge(
+              icon: 'graphic_eq',
+              color: M3.badgeIcon,
+              background: M3.badge,
+              size: 44,
+              radius: 15,
+              iconSize: 24,
+            ),
+            const SizedBox(width: 14),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Afirmación de prosperidad',
+                    style: TextStyle(
+                      color: Color(0xFFF6F7F5),
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    '8 min · Lectura guiada',
+                    style: TextStyle(
+                      color: M3.dim,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              width: 42,
+              height: 42,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: M3.badge,
+                shape: BoxShape.circle,
+              ),
+              child: const Glyph('play_arrow', color: M3.badgeIcon, size: 22),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _Metrics extends StatelessWidget {
+  const _Metrics({
+    required this.streak,
+    required this.minutes,
+    required this.level,
+    required this.progress,
+  });
+  final int streak;
+  final int minutes;
+  final int level;
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget metric({
+      required String icon,
+      required Color iconColor,
+      required Color badgeBg,
+      required String label,
+      required String value,
+      required String unit,
+      Widget? footer,
+    }) => Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconBadge(
+                  icon: icon,
+                  color: iconColor,
+                  background: badgeBg,
+                  size: 26,
+                  radius: 8,
+                  iconSize: 16,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      color: M3.dim,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.6,
                     ),
                   ),
                 ),
               ],
             ),
-          ),
-        ),
-        const SizedBox(height: 32),
-        Heading(
-          byActivity ? '¿Qué quieres hacer ahora?' : '¿Cómo te sientes hoy?',
-          size: 34,
-        ),
-        const SizedBox(height: 12),
-        Text(
-          byActivity ? 'Elige una opción.' : 'Elige cómo te sientes y te sugerimos una práctica. Si prefieres, puedes explorar sin responder.',
-        ),
-        const SizedBox(height: 16),
-        if (byActivity)
-          for (final (label, icon, practice) in _activities)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: surface,
-                  foregroundColor: ink,
-                  minimumSize: const Size(0, 52),
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  value,
+                  style: const TextStyle(
+                    color: M3.ink,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    height: 1,
+                  ),
                 ),
-                onPressed: () => _open(context, practice),
-                icon: _glyph(icon, ink),
-                label: Text(label, textAlign: TextAlign.center),
-              ),
-            )
-        else
-          LayoutBuilder(
-            builder: (context, box) {
-              final columns = MediaQuery.textScalerOf(context).scale(16) > 25
-                  ? 1
-                  : 2;
-              return Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  for (final (label, duration, icon, tint, color, practice)
-                      in _moods)
-                    SizedBox(
-                      width: (box.maxWidth - 10 * (columns - 1)) / columns,
-                      child: OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: surface,
-                          foregroundColor: ink,
-                          minimumSize: const Size(0, 116),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 10,
-                          ),
-                          side: const BorderSide(color: Color(0xFFD6E2DB)),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        onPressed: () => _open(context, practice),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 42,
-                              height: 42,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: tint,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: _glyph(icon, color),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              label,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            Text(
-                              duration,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: muted,
-                              ),
-                            ),
-                          ],
-                        ),
+                const SizedBox(width: 3),
+                Flexible(
+                  child: Text(
+                    unit,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: M3.body,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (footer != null) ...[const SizedBox(height: 6), footer],
+          ],
+        ),
+      ),
+    );
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: BoxDecoration(
+        color: M3.card,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          metric(
+            icon: 'local_fire_department',
+            iconColor: M3.goldText,
+            badgeBg: M3.goldBadge,
+            label: 'RACHA',
+            value: '$streak',
+            unit: streak == 1 ? 'día' : 'días',
+            footer: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < 7; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: i < streak.clamp(0, 7) ? M3.gold : M3.border,
                       ),
                     ),
-                ],
-              );
-            },
+                  ),
+              ],
+            ),
           ),
-      ],
-    ),
-  );
+          metric(
+            icon: 'schedule',
+            iconColor: M3.mint,
+            badgeBg: M3.mintSoft,
+            label: 'PRÁCTICA',
+            value: minutes >= 60
+                ? (minutes / 60).toStringAsFixed(1).replaceAll('.', ',')
+                : '$minutes',
+            unit: minutes >= 60 ? 'h' : 'min',
+          ),
+          metric(
+            icon: 'workspace_premium',
+            iconColor: M3.accent,
+            badgeBg: M3.accentSoft,
+            label: 'NIVEL',
+            value: '$level',
+            unit: 'en curso',
+            footer: SizedBox(
+              width: 76,
+              height: 5,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  backgroundColor: M3.accentSoft,
+                  valueColor: const AlwaysStoppedAnimation(M3.accent),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
-
-Widget _glyph(String icon, Color color) => SvgPicture.asset(
-  'assets/icons/$icon.svg',
-  width: 24,
-  height: 24,
-  excludeFromSemantics: true,
-  colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-);

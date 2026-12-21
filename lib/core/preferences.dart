@@ -1,282 +1,280 @@
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'commitment.dart';
 import 'reminders.dart';
-import 'action_store.dart';
+
+class SavedAlarm {
+  const SavedAlarm({
+    required this.hour,
+    required this.minute,
+    required this.days,
+    required this.intention,
+    required this.voice,
+  });
+  final int hour;
+  final int minute;
+  final List<int> days;
+  final String intention;
+  final String voice;
+
+  factory SavedAlarm.fromJson(Map<String, dynamic> v) => SavedAlarm(
+    hour: v['hour'] as int? ?? 6,
+    minute: v['minute'] as int? ?? 45,
+    days: (v['days'] as List?)?.map((e) => e as int).toList() ?? const [1, 2, 3, 4, 5],
+    intention: v['intention'] as String? ?? 'Afirmación de abundancia',
+    voice: v['voice'] as String? ?? 'Serena',
+  );
+
+  Map<String, dynamic> toJson() => {
+    'hour': hour,
+    'minute': minute,
+    'days': days,
+    'intention': intention,
+    'voice': voice,
+  };
+
+  String get time =>
+      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+}
 
 class Preferences extends ChangeNotifier {
-  Preferences(this.storage, {ReminderScheduler? reminders})
-    : reminders = reminders ?? LocalReminders(),
-      actions = RealActionStore(storage) {
-    actions.addListener(notifyListeners);
+  Preferences(this.storage, {bool withDefaultAlarm = true, this.reminders}) {
     welcomeSeen = storage.getBool('welcomeSeen') ?? false;
-    intention = storage.getString('intention');
+    name = storage.getString('name') ?? '';
     language = storage.getString('language') ?? 'es';
-    profileName = storage.getString('profileName') ?? '';
-    minutes = storage.getInt('minutes') ?? 8;
-    moment = storage.getString('moment');
-    energy = storage.getString('energy');
-    topics = List.unmodifiable(
-      storage.getStringList('topics') ?? const <String>[],
-    );
-    final saved = storage.getString('journal');
-    if (saved != null) {
+    priorities = List.unmodifiable(storage.getStringList('priorities') ?? const []);
+    final raw = storage.getString('journey');
+    if (raw != null) {
       try {
-        journal.addAll(
-          (jsonDecode(saved) as List).map(
-            (e) => JournalEntry.fromJson(e as Map<String, dynamic>),
-          ),
-        );
-      } on FormatException {
-        journalLoadFailed = true;
-      } on TypeError {
-        journalLoadFailed = true;
+        journey = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      } catch (_) {
+        journey = {};
       }
     }
+    final rawAlarms = storage.getString('alarms');
+    if (rawAlarms != null) {
+      try {
+        alarms.addAll((jsonDecode(rawAlarms) as List).map((e) => SavedAlarm.fromJson(e as Map<String, dynamic>)));
+      } catch (_) {
+        alarms.clear();
+      }
+    }
+    if (withDefaultAlarm && alarms.isEmpty) {
+      alarms.add(const SavedAlarm(hour: 6, minute: 45, days: [1, 2, 7], intention: 'Afirmación de abundancia', voice: 'Serena'));
+    }
+    final rawMirror = storage.getStringList('mirrorActive');
+    mirrorActive = List.unmodifiable(rawMirror ?? const ['08:08', '11:11', '12:12', '22:22']);
   }
 
   final SharedPreferences storage;
-  final ReminderScheduler reminders;
-  final RealActionStore actions;
-
-  @override
-  void dispose() {
-    actions.removeListener(notifyListeners);
-    actions.dispose();
-    super.dispose();
-  }
-
   bool welcomeSeen = false;
-  String? intention;
-
-  /// 'es' o 'pt'. Sólo afecta a los textos: los datos guardados no cambian.
+  late String name;
   late String language;
-  late String profileName;
-  int minutes = 8;
-  String? moment;
-  String? energy;
-  List<String> topics = const [];
-  bool journalLoadFailed = false;
-  final List<JournalEntry> journal = [];
+  late List<String> priorities;
+  Map<String, dynamic> journey = {};
+  final List<SavedAlarm> alarms = [];
+  late List<String> mirrorActive;
 
-  Future<void> saveProfileName(String value) async {
-    final name = value.trim();
-    if (!await storage.setString('profileName', name)) {
-      throw StateError('No se pudo guardar el nombre.');
+  final LocalReminders? reminders;
+  bool get mirrorQuietNight => journey['mirror_quiet_night'] != false;
+  bool get mirrorSound => journey['mirror_sound'] != false;
+  bool get mirrorEnabled => journey['mirror_enabled'] == true;
+
+  Future<void> saveMirrorSettings(List<int> hours, {
+    required bool enabled,
+    required bool sound,
+    required bool quietNight,
+  }) async {
+    if (hours.length > 2 || hours.toSet().length != hours.length ||
+        hours.any((h) => h < 0 || h >= 24 || (quietNight && (h < 7 || h >= 23)))) {
+      throw ArgumentError.value(hours);
     }
-    profileName = name;
-    notifyListeners();
+    final service = reminders;
+    final active = enabled && hours.isNotEmpty && service != null;
+    final replace = service != null && (active || mirrorEnabled);
+    try {
+      if (replace) await service.replace(active ? hours : [], sound: sound);
+      await saveJourney({
+        'mirror_reminders': hours,
+        'mirror_enabled': active,
+        'mirror_sound': sound,
+        'mirror_quiet_night': quietNight,
+      });
+    } catch (_) {
+      if (replace) {
+        await service.replace(mirrorEnabled ? mirrorShortcuts : [], sound: mirrorSound);
+      }
+      rethrow;
+    }
   }
 
-  Future<void> setLanguage(String code) async {
-    if (!await storage.setString('language', code)) {
-      throw StateError('No se pudo guardar el idioma.');
-    }
-    language = code;
-    notifyListeners();
+  List<int> get mirrorShortcuts => (journey['mirror_reminders'] as List?)
+      ?.whereType<int>()
+      .where((i) => i >= 0 && i < 24 && (!mirrorQuietNight || (i >= 7 && i < 23)))
+      .toSet()
+      .take(2)
+      .toList() ?? const [];
+  int mirrorMinutes = 8;
+  String energy = 'Impulso disponible';
+  String? intention;
+  int minutes = 5;
+
+  String get displayName => name.trim().isEmpty ? 'Luna García' : name.trim();
+
+  Future<void> _setBool(String key, bool value) async {
+    if (!await storage.setBool(key, value)) throw StateError('No se pudo guardar.');
   }
+
+  bool get onboardingDone => storage.getBool('onboardingDone') ?? false;
 
   Future<void> finishWelcome() async {
-    if (!await storage.setBool('welcomeSeen', true)) {
-      throw StateError('No se pudo guardar la bienvenida.');
-    }
+    await _setBool('welcomeSeen', true);
     welcomeSeen = true;
     notifyListeners();
   }
 
-  Future<void> personalize(String selected, int duration, String? time) async {
-    final result = await Future.wait([
-      storage.setString('intention', selected),
-      storage.setInt('minutes', duration),
-      if (time != null) storage.setString('moment', time),
-    ]);
-    if (result.any((saved) => !saved)) {
-      throw StateError('No se pudieron guardar tus preferencias.');
-    }
-    intention = selected;
-    minutes = duration;
-    moment = time;
+  Future<void> finishOnboarding() async {
+    await _setBool('onboardingDone', true);
+    await _setBool('welcomeSeen', true);
+    welcomeSeen = true;
     notifyListeners();
   }
 
-  Future<void> saveEnergy(String value) async {
-    if (!await storage.setString('energy', value)) {
-      throw StateError('No se pudo guardar el ajuste de energía.');
-    }
-    energy = value;
+  Future<void> saveName(String value) async {
+    if (!await storage.setString('name', value.trim())) throw StateError('No se pudo guardar tu nombre.');
+    name = value.trim();
     notifyListeners();
   }
 
-  Future<void> saveTopics(List<String> values) async {
-    final selected = List<String>.unmodifiable(values.toSet());
-    if (selected.length > 2) throw ArgumentError('Elige hasta dos temas.');
-    if (!await storage.setStringList('topics', selected)) {
-      throw StateError('No se pudieron guardar los temas.');
-    }
-    topics = selected;
+  Future<void> setLanguage(String code) async {
+    if (!await storage.setString('language', code)) throw StateError('No se pudo guardar el idioma.');
+    language = code;
     notifyListeners();
   }
 
-  Future<void> saveEntry(JournalEntry entry) async {
-    if (journalLoadFailed) {
-      throw StateError('No se pudo leer el diario guardado.');
-    }
-    final next = [entry, ...journal.where((e) => e.id != entry.id)];
-    await _writeJournal(next, 'No se pudo guardar tu nota.');
-    journal
-      ..clear()
-      ..addAll(next);
+  Future<void> savePriorities(List<String> values) async {
+    if (values.length > 3) throw ArgumentError('Elige hasta tres prioridades.');
+    if (!await storage.setStringList('priorities', List.of(values))) throw StateError('No se pudieron guardar tus prioridades.');
+    priorities = List.unmodifiable(values);
     notifyListeners();
   }
 
-  Future<void> _writeJournal(List<JournalEntry> next, String error) async {
-    try {
-      if (!await storage.setString(
-        'journal',
-        jsonEncode(next.map((entry) => entry.toJson()).toList()),
-      )) {
-        throw StateError(error);
-      }
-    } catch (_) {
-      // The legacy preferences cache changes before the platform write completes.
-      await storage.reload();
-      rethrow;
-    }
+  Future<void> saveJourney(Map<String, dynamic> values) async {
+    final next = {...journey, ...values};
+    if (!await storage.setString('journey', jsonEncode(next))) throw StateError('No se pudo guardar tu recorrido.');
+    journey = next;
+    if (values['energy'] is String) energy = values['energy'] as String;
+    if (values['intention'] is String) intention = values['intention'] as String;
+    if (values['minutes'] is int) minutes = values['minutes'] as int;
+    notifyListeners();
   }
 
-  Future<JournalEntry> savePurpose(
-    PurposeCommitment commitment, {
-    required bool remind,
-    JournalEntry? previous,
-  }) async {
-    if (journalLoadFailed) {
-      throw StateError('No se pudo leer el diario guardado.');
+  int journeyCount(String key) => (journey[key] as int?) ?? 0;
+
+  Future<void> markJourney(String key, {int? value, String? text}) async {
+    await saveJourney({key: value ?? (journeyCount(key) + 1), '${key}_text': ?text});
+  }
+
+  Future<void> saveAlarm(SavedAlarm alarm) async {
+    final existing = alarms.indexWhere((a) => a.hour == alarm.hour && a.minute == alarm.minute);
+    if (existing >= 0) {
+      alarms[existing] = alarm;
+    } else {
+      alarms.insert(0, alarm);
     }
-    if (commitment.action.trim().isEmpty ||
-        !commitment.when.isAfter(DateTime.now())) {
-      throw ArgumentError('Escribe una acción y elige un momento futuro.');
+    await _writeAlarms();
+  }
+
+  Future<void> removeAlarm(SavedAlarm alarm) async {
+    alarms.remove(alarm);
+    await _writeAlarms();
+  }
+
+  Future<void> _writeAlarms() async {
+    if (!await storage.setString('alarms', jsonEncode(alarms.map((a) => a.toJson()).toList()))) {
+      throw StateError('No se pudo guardar la alarma.');
     }
-    if (commitment.path == PurposePath.metaphysics &&
-        ((commitment.belief?.trim().isEmpty ?? true) ||
-            (commitment.intention?.trim().isEmpty ?? true))) {
-      throw ArgumentError('Falta tu creencia o tu intención.');
-    }
-    if (commitment.path == PurposePath.ikigai &&
-        !commitment.clues.any((clue) => clue.trim().isNotEmpty)) {
-      throw ArgumentError('Escribe al menos una pista.');
-    }
-    final old = previous?.commitment;
-    int? reminderId;
-    if (remind) {
-      if (!await reminders.requestPermission()) {
-        throw StateError(
-          'No hay permiso para el recordatorio. Puedes guardar sin activarlo.',
-        );
-      }
-      reminderId = old?.reminderId;
-      while (reminderId == null) {
-        final candidate = Random.secure().nextInt(0x7fffffff);
-        if (!journal.any((e) => e.commitment?.reminderId == candidate)) {
-          reminderId = candidate;
-        }
-      }
-    }
+    notifyListeners();
+  }
+
+  Future<void> toggleMirrorHour(String time) async {
+    final next = [...mirrorActive];
+    if (!next.remove(time)) next.add(time);
+    next.sort();
+    if (!await storage.setStringList('mirrorActive', next)) throw StateError('No se pudo guardar la hora espejo.');
+    mirrorActive = List.unmodifiable(next);
+    notifyListeners();
+  }
+
+  Set<int> get silvaCompleted {
+    final ids = journey['silva_completed'];
+    if (ids is List) return ids.whereType<int>().where((n) => n >= 1 && n <= 10).toSet();
+    // Las versiones anteriores solo conservaban un contador secuencial.
+    return {for (int i = 1; i <= journeyCount('silva').clamp(0, 10); i++) i};
+  }
+
+  Map<String, Object> silvaProgress(int session) {
+    final ids = silvaCompleted..add(session);
+    return {'silva': ids.length, 'silva_completed': ids.toList()..sort()};
+  }
+
+  Future<void> saveVisualScene(String text) async {
+    await saveJourney({'silva_scene': text, 'silva_scene_at': DateTime.now().toIso8601String()});
+  }
+
+  String get silvaScene => (journey['silva_scene'] as String?) ?? 'Me siento junto a la ventana, abro mi cuaderno y escribo la primera idea del día.';
+
+  int get practiceDayIndex {
     final now = DateTime.now();
-    final entry = JournalEntry(
-      id: previous?.id ?? '${now.microsecondsSinceEpoch}',
-      practice: '${commitment.label} · Mi compromiso',
-      note: '',
-      createdAt: previous?.createdAt ?? now,
-      commitment: commitment.withReminder(reminderId),
-    );
-    try {
-      if (reminderId != null) {
-        await reminders.schedule(reminderId, commitment.when);
-      }
-      if (!remind && old?.reminderId != null) {
-        await reminders.cancel(old!.reminderId!);
-      }
-      await saveEntry(entry);
-    } catch (_) {
-      if (reminderId != null && reminderId != old?.reminderId) {
-        await reminders.cancel(reminderId);
-      }
-      if (old?.reminderId != null && old!.when.isAfter(DateTime.now())) {
-        await reminders.schedule(old.reminderId!, old.when);
-      }
-      rethrow;
-    }
-    return entry;
+    final start = DateTime.tryParse('${journey['first_practice_start']}') ?? now;
+    DateTime date(DateTime value) =>
+        DateTime.utc(value.year, value.month, value.day);
+    return date(now).difference(date(start)).inDays.clamp(0, 100000) % 7;
   }
 
-  Future<void> deleteEntry(JournalEntry entry) async {
-    final next = journal.where((e) => e.id != entry.id).toList();
-    final reminder = entry.commitment?.reminderId;
-    if (reminder != null) await reminders.cancel(reminder);
-    try {
-      await _writeJournal(next, 'No se pudo eliminar tu nota.');
-    } catch (_) {
-      if (reminder != null && entry.commitment!.when.isAfter(DateTime.now())) {
-        await reminders.schedule(reminder, entry.commitment!.when);
-      }
-      rethrow;
-    }
-    journal.removeWhere((e) => e.id == entry.id);
-    notifyListeners();
+  int? get firstRunCheckinStep {
+    final saved = journey['first_run_checkin_step'];
+    return saved is int ? saved.clamp(0, 5) : null;
   }
-}
 
-class JournalEntry {
-  const JournalEntry({
-    required this.id,
-    required this.practice,
-    required this.note,
-    required this.createdAt,
-    this.feeling,
-    this.commitment,
-    this.task = false,
-    this.due,
-    this.done = false,
-  });
+  String get checkinMood => (journey['checkin_mood'] as String?) ?? 'Calma';
+  String get moodLabel => (journey['mood'] as String?) ?? checkinMood;
+  String get checkinEnergy => (journey['checkin_energy'] as String?) ?? 'Variable';
+  List<String> get checkinPatterns {
+    final raw = journey['checkin_patterns'];
+    if (raw is List) return raw.whereType<String>().toList();
+    return const ['Pensamientos acelerados', 'Dificultad de foco'];
+  }
+  String get checkinSupport => (journey['checkin_support'] as String?) ?? 'Recuperar el enfoque';
+  int get checkinMinutes => (journey['checkin_minutes'] as int?) ?? 8;
+  String get checkinMoment => (journey['checkin_moment'] as String?) ?? 'Al despertar';
 
-  factory JournalEntry.fromJson(Map<String, dynamic> value) => JournalEntry(
-    id: value['id'] as String,
-    practice: value['practice'] as String,
-    note: value['note'] as String,
-    createdAt: DateTime.parse(value['createdAt'] as String),
-    feeling: value['feeling'] as String?,
-    task: value['task'] == true,
-    done: value['done'] == true,
-    due: value['due'] == null ? null : DateTime.parse(value['due'] as String),
-    commitment: value['commitment'] == null
-        ? null
-        : PurposeCommitment.fromJson(
-            value['commitment'] as Map<String, dynamic>,
-          ),
-  );
+  Future<void> saveCheckin(Map<String, dynamic> values) => saveJourney(values);
 
-  final String id;
-  final String practice;
-  final String note;
-  final DateTime createdAt;
-  final String? feeling;
-  final PurposeCommitment? commitment;
-  final bool task, done;
-  final DateTime? due;
+  String? diaryNote(int day) {
+    final notes = journey['deja_notes'];
+    if (notes is Map && notes['$day'] is String) return notes['$day'] as String;
+    return null;
+  }
 
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'practice': practice,
-    'note': note,
-    'createdAt': createdAt.toIso8601String(),
-    'feeling': feeling,
-    if (task) 'task': true,
-    if (done) 'done': true,
-    if (due != null) 'due': due!.toIso8601String(),
-    if (commitment != null) 'commitment': commitment!.toJson(),
-  };
+  Future<void> saveDiaryNote(int day, String? note, {bool finishPractice = false}) async {
+    final updates = <String, dynamic>{
+      if (finishPractice && journeyCount('deja') == day) 'deja': day + 1,
+    };
+    if (note != null) {
+      final notes = journey['deja_notes'] is Map
+          ? Map<String, dynamic>.from(journey['deja_notes'] as Map)
+          : <String, dynamic>{};
+      final trimmed = note.trim();
+      if (trimmed.isEmpty) {
+        notes.remove('$day');
+      } else {
+        notes['$day'] = trimmed;
+      }
+      updates['deja_notes'] = notes;
+    }
+    if (updates.isNotEmpty) await saveJourney(updates);
+  }
 }
