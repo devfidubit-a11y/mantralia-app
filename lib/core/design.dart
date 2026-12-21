@@ -1073,6 +1073,122 @@ class ListRow extends StatelessWidget {
   );
 }
 
+/// Keeps short links readable as two columns, or one column at large text sizes.
+class CompactTileGrid extends StatelessWidget {
+  const CompactTileGrid({super.key, required this.children});
+  final List<Widget> children;
+  static const _gap = 8.0;
+
+  static bool fitsTwoColumns(BuildContext context, double contentWidth) =>
+      (contentWidth - _gap) / 2 >= MediaQuery.textScalerOf(context).scale(134);
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      if (!fitsTwoColumns(context, box.maxWidth)) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: _gap,
+          children: children,
+        );
+      }
+      return Column(
+        spacing: _gap,
+        children: [
+          for (var index = 0; index < children.length; index += 2)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: _gap,
+                children: [
+                  Expanded(child: children[index]),
+                  Expanded(
+                    child: index + 1 < children.length
+                        ? children[index + 1]
+                        : const SizedBox(),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+class CompactLinkTile extends StatelessWidget {
+  const CompactLinkTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+    this.color = M3.accent,
+    this.showArrow = false,
+  });
+
+  final String icon, title;
+  final String? subtitle;
+  final Color color;
+  final VoidCallback onTap;
+  final bool showArrow;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: M3.surface,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: const BorderSide(color: M3.border),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+          child: Row(
+            children: [
+              IconBadge(icon: icon, color: color, size: 31, radius: 10, iconSize: 17),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: M3.ink,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        height: 1.15,
+                      ),
+                    ),
+                    if (subtitle case final detail?) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        detail,
+                        style: const TextStyle(
+                          color: M3.muted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          height: 1.15,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (showArrow) const Glyph('chevron_right', size: 16, color: M3.muted),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class ChoiceChipM3 extends StatelessWidget {
   const ChoiceChipM3({
     super.key,

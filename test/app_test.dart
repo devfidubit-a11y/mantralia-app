@@ -612,7 +612,7 @@ void main() {
     final p = await prefs();
     await tester.pumpWidget(MantraliaApp(preferences: p, initialRoute: '/signals'));
     await tapVisible(tester, find.text('Códigos'));
-    await tapVisible(tester, find.text(mirrorHours[1].code));
+    await tapVisible(tester, find.text('111 · 528 Hz'));
     expect(find.text('111'), findsOneWidget);
     await tapVisible(tester, find.text('45 repeticiones'));
     await tapVisible(tester, find.text('9 repeticiones'));

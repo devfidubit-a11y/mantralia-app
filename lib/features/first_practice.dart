@@ -82,15 +82,15 @@ class FirstPracticeHome extends StatelessWidget {
     final card = week[index];
     final name = p.displayName.trim().split(RegExp(r'\s+')).first;
     final content = ScreenScroll(
-      gap: 14,
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+      gap: 10,
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
       children: [
         PageHeader(title: 'Hola, $name', subtitle: subtitle),
         Cover(
           image: art,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
+            spacing: 6,
             children: [
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
@@ -101,7 +101,7 @@ class FirstPracticeHome extends StatelessWidget {
                   GlassPill(icon: 'schedule', label: '${card.minutes} MIN'),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 10),
               Text(
                 card.title,
                 style: const TextStyle(
@@ -134,19 +134,16 @@ class FirstPracticeHome extends StatelessWidget {
           ),
         ),
         const SectionTitle('Una pausa breve'),
-        Panel(
-          children: [
-            ListRow(
-              icon: 'spa',
-              title: 'Aquí y ahora',
-              subtitle: 'Meditación de atención plena',
-              onTap: () => Navigator.pushNamed(
-                context,
-                '/immersive/prepare',
-                arguments: shelfMeditations.first,
-              ),
-            ),
-          ],
+        CompactLinkTile(
+          icon: 'spa',
+          title: 'Aquí y ahora',
+          subtitle: 'Meditación de atención plena',
+          showArrow: true,
+          onTap: () => Navigator.pushNamed(
+            context,
+            '/immersive/prepare',
+            arguments: shelfMeditations.first,
+          ),
         ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mantralia/app.dart';
 
-import 'app_test.dart' show prefs;
+import 'app_test.dart' show prefs, tapVisible;
 
 void main() {
   setUpAll(() async {
@@ -38,6 +38,63 @@ void main() {
       }
     }
     expect(tester.takeException(), isNull, reason: screen);
+  }
+
+  for (final size in [const Size(384, 832), const Size(432, 936)]) {
+    testWidgets(
+      'Pestañas principales sin scroll en ${size.width}×${size.height}',
+      (tester) async {
+        viewport(tester, size, scale: 1.15);
+        final preferences = await prefs();
+        for (final (route, visible) in [
+          ('/home', 'Mis pasos'),
+          ('/practices', 'Códigos sagrados'),
+          ('/signals', 'Casas astrales'),
+          ('/profile', 'Recorrido de bienvenida'),
+        ]) {
+          await tester.pumpWidget(
+            MantraliaApp(
+              key: ValueKey(route),
+              preferences: preferences,
+              initialRoute: route,
+            ),
+          );
+          await tester.pumpAndSettle();
+          noVerticalScroll(tester, route);
+          expect(
+            find.text(visible).hitTestable(),
+            findsOneWidget,
+            reason: route,
+          );
+
+          if (route == '/practices') {
+            await tapVisible(tester, find.text('Sesiones'));
+            noVerticalScroll(tester, 'Sesiones con portadas');
+            expect(
+              find.text('Reconocer oportunidades').hitTestable(),
+              findsOneWidget,
+            );
+          }
+
+          if (route == '/signals') {
+            await tapVisible(tester, find.text('H. espejo'));
+            for (final hour in ['05:05', '11:11', '17:17', '23:23']) {
+              noVerticalScroll(tester, 'Horas espejo hasta $hour');
+              expect(find.text(hour).hitTestable(), findsOneWidget);
+              if (hour != '23:23') {
+                await tapVisible(tester, find.byTooltip('Página siguiente'));
+              }
+            }
+
+            await tapVisible(tester, find.text('Códigos'));
+            noVerticalScroll(tester, 'Primera página de Códigos');
+            await tapVisible(tester, find.byTooltip('Página siguiente'));
+            noVerticalScroll(tester, 'Última página de Códigos');
+            expect(find.text('888 · 888 Hz').hitTestable(), findsOneWidget);
+          }
+        }
+      },
+    );
   }
 
   for (final size in [const Size(384, 832), const Size(432, 936)]) {
@@ -109,6 +166,23 @@ void main() {
       }
     });
   }
+
+  testWidgets('Perfil permite llegar a todos los ajustes con texto grande', (
+    tester,
+  ) async {
+    viewport(tester, const Size(320, 568), scale: 1.6);
+    await tester.pumpWidget(
+      MantraliaApp(
+        preferences: await prefs({'name': 'Luna García del Valle'}),
+        initialRoute: '/profile',
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Recorrido de bienvenida'));
+    await tester.pumpAndSettle();
+    expect(find.text('Recorrido de bienvenida').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('Primera práctica conserva métodos, cola y avance', (
     tester,

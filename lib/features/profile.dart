@@ -3,8 +3,22 @@ import 'package:flutter/material.dart';
 import '../core/design.dart';
 import '../core/preferences.dart';
 
+const _accountLinks = [
+  ('edit_note', 'Mis reflexiones', '/reflections'),
+  ('calendar_month', 'Diario de Deja de ser tú', '/diary'),
+  ('mic', 'Alarmas y voz', '/alarms'),
+  ('workspace_premium', 'Plan Mantralia', '/subscription'),
+  ('tune', 'Cómo me siento hoy', '/spin'),
+  ('translate', 'Idioma', '/language'),
+  ('play_circle', 'Recorrido de bienvenida', '/intro'),
+];
+
 class ProfileContent extends StatelessWidget {
-  const ProfileContent({super.key, required this.preferences, required this.onTab});
+  const ProfileContent({
+    super.key,
+    required this.preferences,
+    required this.onTab,
+  });
   final Preferences preferences;
   final ValueChanged<int> onTab;
 
@@ -15,259 +29,114 @@ class ProfileContent extends StatelessWidget {
         ? const ['Abundancia', 'Prosperidad', 'Bienestar']
         : preferences.priorities;
     final week = preferences.journeyCount('weekDays');
+
     return ScreenScroll(
-      gap: 16,
+      gap: 10,
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
       children: [
         HeaderRow(
-          eyebrow: 'TU RECORRIDO EN MANTRALIA',
           title: 'Perfil',
           subtitle: 'Tus intenciones y preferencias.',
           action: SquareAction(
             icon: 'settings',
-            tooltip: 'Preferencias',
+            tooltip: 'Preferencias de idioma',
+            size: 48,
             onPressed: () => Navigator.pushNamed(context, '/language'),
           ),
         ),
-        Cover(
-          image: 'profile_hero',
-          height: 222,
-          padding: const EdgeInsets.all(12),
-          borderColor: M3.gold,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  const GlassPill(icon: 'send', label: 'MI PETICIÓN', textColor: M3.body),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: M3.pill,
-                      borderRadius: BorderRadius.circular(15),
-                      border: Border.all(color: M3.border),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 20,
-                          height: 20,
-                          decoration: const BoxDecoration(color: M3.accent, shape: BoxShape.circle),
-                        ),
-                        const SizedBox(width: 6),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 120),
-                          child: Text(
-                            name,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: M3.ink, fontSize: 13, fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const Spacer(),
-              const Text(
-                '¿Y si el universo\nestuviera escuchándote?',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 21,
-                  fontWeight: FontWeight.w800,
-                  height: 1.03,
-                ),
-              ),
-              const SizedBox(height: 5),
-              const Text(
-                'Elige una acción que dependa de ti.',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: M3.body, fontSize: 13, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 6),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Semantics(
-                  button: true,
-                  label: 'Ver mi petición',
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: () => Navigator.pushNamed(context, '/requests'),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: M3.surface,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Glyph('arrow_forward', size: 13),
-                          SizedBox(width: 5),
-                          Text(
-                            'Ver mi petición',
-                            style: TextStyle(color: M3.ink, fontSize: 13, fontWeight: FontWeight.w800),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        _ProfileCover(name: name),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 6,
           children: [
             const SectionTitle('Mis intenciones'),
-            const SizedBox(height: 7),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: M3.card,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const IconBadge(
-                        icon: 'star',
-                        color: M3.goldText,
-                        background: M3.goldBadge,
-                        size: 28,
-                        radius: 14,
-                        iconSize: 14,
-                      ),
-                      const SizedBox(width: 7),
-                      Expanded(
-                        child: Text(
-                          'Hoy te sientes en ${preferences.energy.toLowerCase()}',
-                          style: const TextStyle(color: Color(0xFFF5F7F6), fontSize: 15, fontWeight: FontWeight.w700),
+            Panel(
+              padding: const EdgeInsets.fromLTRB(10, 2, 7, 8),
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Hoy · ${preferences.moodLabel}',
+                        style: const TextStyle(
+                          color: M3.ink,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      Semantics(
-                        button: true,
-                        label: 'Ajustar cómo me siento hoy',
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: () => Navigator.pushNamed(context, '/checkin'),
-                          child: const IconBadge(
-                            icon: 'edit_note',
-                            color: M3.accent,
-                            background: M3.accentSoft,
-                            size: 28,
-                            radius: 14,
-                            iconSize: 17,
-                          ),
-                        ),
+                    ),
+                    IconButton(
+                      tooltip: 'Ajustar cómo me siento hoy',
+                      icon: const Glyph(
+                        'edit_note',
+                        color: M3.accent,
+                        size: 20,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (var i = 0; i < priorities.length; i++)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2B403B),
-                            borderRadius: BorderRadius.circular(15),
+                      onPressed: () => Navigator.pushNamed(context, '/checkin'),
+                    ),
+                  ],
+                ),
+                Wrap(
+                  spacing: 5,
+                  runSpacing: 5,
+                  children: [
+                    for (final priority in priorities)
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: M3.accentSoft,
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 4,
                           ),
                           child: Text(
-                            '${i + 1}  ${priorities[i]}',
-                            style: const TextStyle(color: Color(0xFFC3E5C4), fontSize: 13, fontWeight: FontWeight.w700),
+                            priority,
+                            style: const TextStyle(
+                              color: M3.accent,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                    ],
-                  ),
-                ],
-              ),
+                      ),
+                  ],
+                ),
+              ],
             ),
           ],
         ),
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
           children: [
-            _MetricBox(value: '${priorities.length}/3', label: 'prioridades', icon: 'track_changes', color: M3.accent),
-            const SizedBox(width: 8),
+            _MetricBox(value: '${priorities.length}/3', label: 'prioridades'),
             _MetricBox(
               value: '$week/7',
               label: 'esta semana',
-              icon: 'calendar_month',
-              color: M3.gold,
               onTap: () => Navigator.pushNamed(context, '/plans'),
             ),
-            const SizedBox(width: 8),
             _MetricBox(
               value: '${preferences.checkinMinutes} min',
-              label: 'duración del plan',
-              icon: 'timer',
-              color: M3.mint,
+              label: 'duración',
               onTap: () => Navigator.pushNamed(context, '/checkin/routine'),
             ),
           ],
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 6,
           children: [
             const SectionTitle('Cuenta y preferencias'),
-            const SizedBox(height: 7),
-            Panel(
+            CompactTileGrid(
               children: [
-                ListRow(
-                  icon: 'monitor_heart',
-                  iconColor: M3.rose,
-                  title: 'Diario de Deja de ser tú',
-                  subtitle: 'Revisa las notas de este programa',
-                  onTap: () => Navigator.pushNamed(context, '/diary'),
-                ),
-                ListRow(
-                  icon: 'book',
-                  title: 'Mis reflexiones',
-                  subtitle: 'Notas e intenciones guardadas en este dispositivo',
-                  onTap: () => Navigator.pushNamed(context, '/reflections'),
-                ),
-                ListRow(
-                  icon: 'mic',
-                  iconColor: M3.mint,
-                  title: 'Alarmas y voz',
-                  subtitle: 'Recordatorios y voz para tus prácticas',
-                  onTap: () => Navigator.pushNamed(context, '/alarms'),
-                ),
-                ListRow(
-                  icon: 'workspace_premium',
-                  iconColor: M3.gold,
-                  title: 'Plan Mantralia',
-                  subtitle: 'Consulta los planes y sus condiciones',
-                  onTap: () => Navigator.pushNamed(context, '/subscription'),
-                ),
-                ListRow(
-                  icon: 'tune',
-                  title: 'Cómo me siento hoy',
-                  subtitle: 'Identifica y registra tu emoción',
-                  onTap: () => Navigator.pushNamed(context, '/spin'),
-                ),
-                ListRow(
-                  icon: 'play_circle',
-                  title: 'Recorrido de bienvenida',
-                  subtitle: 'Vuelve a ver la introducción y el onboarding',
-                  onTap: () => Navigator.pushNamed(context, '/intro'),
-                ),
-                ListRow(
-                  icon: 'translate',
-                  title: 'Idioma',
-                  subtitle: 'Español · Portugués · Inglés',
-                  onTap: () => Navigator.pushNamed(context, '/language'),
-                ),
+                for (final (icon, title, route) in _accountLinks)
+                  CompactLinkTile(
+                    icon: icon,
+                    title: title,
+                    onTap: () => Navigator.pushNamed(context, route),
+                  ),
               ],
             ),
           ],
@@ -277,61 +146,99 @@ class ProfileContent extends StatelessWidget {
   }
 }
 
+class _ProfileCover extends StatelessWidget {
+  const _ProfileCover({required this.name});
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Cover(
+    image: 'profile_hero',
+    borderColor: M3.gold,
+    height: MediaQuery.textScalerOf(context).scale(14) <= 17.5 ? 132 : null,
+    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 5,
+      children: [
+        Text(
+          name,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 19,
+            height: 1.12,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const Text(
+          'Mi petición',
+          style: TextStyle(color: M3.body, fontSize: 13),
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.tonalIcon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 48),
+              backgroundColor: M3.surface,
+              foregroundColor: M3.accent,
+              padding: const EdgeInsets.symmetric(horizontal: 11),
+            ),
+            onPressed: () => Navigator.pushNamed(context, '/requests'),
+            icon: const Glyph('arrow_forward', size: 16),
+            label: const Text('Ver mi petición'),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class _MetricBox extends StatelessWidget {
-  const _MetricBox({
-    required this.value,
-    required this.label,
-    required this.icon,
-    required this.color,
-    this.onTap,
-  });
-  final String value;
-  final String label;
-  final String icon;
-  final Color color;
+  const _MetricBox({required this.value, required this.label, this.onTap});
+  final String value, label;
   final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) => Expanded(
-    child: Semantics(
-      button: onTap != null,
-      label: '$value $label',
+    child: Material(
+      color: M3.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: M3.border),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 66),
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          decoration: BoxDecoration(
-            color: M3.surface,
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: M3.border),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Glyph(icon, color: color, size: 15),
-                  const SizedBox(width: 5),
-                  Flexible(
-                    child: Text(
-                      value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: M3.ink, fontSize: 14, fontWeight: FontWeight.w800),
-                    ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 2,
+              children: [
+                Text(
+                  value,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: M3.ink,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
                   ),
-                ],
-              ),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: M3.muted, fontSize: 12, fontWeight: FontWeight.w600),
-              ),
-            ],
+                ),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: M3.muted,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

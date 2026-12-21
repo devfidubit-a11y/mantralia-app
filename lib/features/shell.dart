@@ -41,7 +41,7 @@ class TabBarM3 extends StatelessWidget {
             borderRadius: BorderRadius.circular(17),
             onTap: () => onSelect(i),
             child: Container(
-              height: 54,
+              height: 50,
               decoration: BoxDecoration(
                 color: active ? M3.accentSoft : Colors.transparent,
                 borderRadius: BorderRadius.circular(17),
@@ -49,7 +49,7 @@ class TabBarM3 extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Glyph(icon, color: active ? M3.accent : M3.muted, size: 23),
+                  Glyph(icon, color: active ? M3.accent : M3.muted, size: 22),
                   const SizedBox(height: 3),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -62,7 +62,9 @@ class TabBarM3 extends StatelessWidget {
                           color: active ? M3.accent : M3.muted,
                           fontSize: 12,
                           height: 1.1,
-                          fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                          fontWeight: active
+                              ? FontWeight.w700
+                              : FontWeight.w600,
                         ),
                       ),
                     ),
@@ -76,9 +78,9 @@ class TabBarM3 extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: Container(
-        height: 72,
+        height: 64,
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
           color: M3.surface,
@@ -98,7 +100,7 @@ class TabBarM3 extends StatelessWidget {
             tab(1),
             SizedBox(
               width: MediaQuery.sizeOf(context).width < 360 ? 54 : 76,
-              height: 60,
+              height: 50,
               child: Center(
                 child: Semantics(
                   button: true,
@@ -107,8 +109,8 @@ class TabBarM3 extends StatelessWidget {
                     customBorder: const CircleBorder(),
                     onTap: onQuick,
                     child: Container(
-                      width: 46,
-                      height: 46,
+                      width: 48,
+                      height: 48,
                       decoration: const BoxDecoration(
                         color: M3.accent,
                         shape: BoxShape.circle,
@@ -341,7 +343,9 @@ class _TabShellState extends State<TabShell> {
           child: ListenableBuilder(
             listenable: widget.preferences,
             builder: (context, _) => switch (tab) {
-              0 when widget.preferences.journey['first_practice_start'] is String =>
+              0
+                  when widget.preferences.journey['first_practice_start']
+                      is String =>
                 FirstPracticeHome(widget.preferences, embedded: true),
               0 => HomeContent(preferences: widget.preferences, onTab: select),
               1 => PracticesContent(

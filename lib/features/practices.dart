@@ -75,12 +75,32 @@ class _PracticesContentState extends State<PracticesContent> {
       final featured = practices.first;
       bool matches(String text) =>
           text.toLowerCase().contains(query.toLowerCase());
+      final textScale = MediaQuery.textScalerOf(context);
+      final twoColumns = CompactTileGrid.fitsTwoColumns(
+        context,
+        box.maxWidth - 40,
+      );
+      final illustrated =
+          sessions &&
+          !searching &&
+          twoColumns &&
+          box.maxHeight >= 550 &&
+          textScale.scale(14) <= 18;
+      final showFeatured =
+          !searching &&
+          !sessions &&
+          filter == 0 &&
+          box.maxHeight >= 520 &&
+          textScale.scale(14) <= 18;
+      final rows = box.maxHeight < 440 ? 2 : 3;
+      final perPage = illustrated ? 4 : rows * (twoColumns ? 2 : 1);
+      final cardHeight = ((box.maxHeight - 260) / 2).clamp(132.0, 174.0);
       final entries = <Widget>[
         if (!sessions || searching)
           for (final (title, subtitle, icon, route, category) in rituals)
             if ((filter == 0 || filter == category) &&
                 matches('$title $subtitle'))
-              ListRow(
+              CompactLinkTile(
                 icon: icon,
                 title: title,
                 subtitle: subtitle,
@@ -89,70 +109,45 @@ class _PracticesContentState extends State<PracticesContent> {
         if (sessions || searching)
           for (final item in practices)
             if ((filter == 0 || item.mood == filterName) && matches(item.title))
-              ListRow(
-                icon: 'play_circle',
-                title: item.title,
-                subtitle: item.detailMeta,
-                onTap: () => play(item),
-              ),
+              if (illustrated)
+                _SessionCard(
+                  item: item,
+                  onTap: () => play(item),
+                  height: cardHeight,
+                )
+              else
+                CompactLinkTile(
+                  icon: 'play_circle',
+                  title: item.title,
+                  subtitle: item.detailMeta,
+                  onTap: () => play(item),
+                ),
       ];
-      final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
-      final largeText = textScale > 1.25;
-      final showFeatured =
-          !searching && filter == 0 && box.maxHeight >= 580 && !largeText;
-      final perPage = largeText || box.maxHeight < 385
-          ? 2
-          : box.maxHeight < 415 || (showFeatured && box.maxHeight < 650)
-          ? 3
-          : 4;
       final pages = (entries.length / perPage).ceil();
       final current = page.clamp(0, pages > 0 ? pages - 1 : 0);
       return ScreenScroll(
         gap: 10,
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
         children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Prácticas',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
-                ),
-              ),
-              IconButton(
+          HeaderRow(
+            title: 'Prácticas',
+            subtitle: 'Elige una práctica para hoy.',
+            action: Tooltip(
+              message: 'Buscar prácticas',
+              excludeFromSemantics: true,
+              child: SquareAction(
+                icon: 'search',
                 tooltip: 'Buscar prácticas',
+                size: 48,
                 onPressed: search,
-                icon: const Icon(Icons.search),
               ),
-            ],
+            ),
           ),
-          if (showFeatured)
-            Semantics(
-              button: true,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: () => play(featured),
-                child: Cover(
-                  image: featured.art,
-                  height: box.maxHeight >= 710 ? 170 : 125,
-                  radius: 20,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          featured.title,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 21,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      const IconBadge(icon: 'play_arrow'),
-                    ],
-                  ),
-                ),
-              ),
+          if (showFeatured && current == 0)
+            _SessionCard(
+              item: featured,
+              onTap: () => play(featured),
+              featured: true,
             ),
           Wrap(
             spacing: 6,
@@ -225,7 +220,7 @@ class _PracticesContentState extends State<PracticesContent> {
           if (entries.isEmpty)
             const _EmptyLibrary()
           else
-            Panel(
+            CompactTileGrid(
               children: entries.skip(current * perPage).take(perPage).toList(),
             ),
           if (pages > 1)
@@ -237,6 +232,78 @@ class _PracticesContentState extends State<PracticesContent> {
         ],
       );
     },
+  );
+}
+
+class _SessionCard extends StatelessWidget {
+  const _SessionCard({
+    required this.item,
+    required this.onTap,
+    this.featured = false,
+    this.height = 138,
+  });
+
+  final PracticeItem item;
+  final VoidCallback onTap;
+  final bool featured;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    type: MaterialType.transparency,
+    borderRadius: BorderRadius.circular(18),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Cover(
+        image: item.art,
+        radius: 18,
+        height: height,
+        padding: const EdgeInsets.all(10),
+        gradient: const [Color(0x20101013), Color(0xF9101013)],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 4,
+          children: [
+            if (featured)
+              const Text(
+                'SESIÓN DESTACADA',
+                style: TextStyle(
+                  color: M3.accent,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            Text(
+              item.title,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: featured ? 20 : 14,
+                height: 1.14,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    featured ? item.detailMeta : '${item.minutes} min',
+                    style: const TextStyle(color: M3.body, fontSize: 12),
+                  ),
+                ),
+                IconBadge(
+                  icon: 'play_arrow',
+                  size: featured ? 38 : 27,
+                  radius: 16,
+                  iconSize: featured ? 21 : 16,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
   );
 }
 
