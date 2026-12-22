@@ -355,14 +355,14 @@ void main() {
       MantraliaApp(preferences: p, initialRoute: '/paywall'),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Hoy pagas \$49.99'), findsWidgets);
+    expect(find.textContaining('Hoy pagas \$49.99 USD'), findsWidgets);
     await tapVisible(tester, find.text('Mensual'));
-    expect(find.textContaining('Hoy pagas \$9.99'), findsOneWidget);
+    expect(find.textContaining('Hoy pagas \$9.99 USD'), findsOneWidget);
     await tapVisible(tester, find.textContaining('Ver pago único'));
     expect(find.text('Para siempre'), findsOneWidget);
-    expect(find.textContaining('Hoy pagas \$129.99'), findsOneWidget);
+    expect(find.textContaining('Hoy pagas \$129.99 USD'), findsOneWidget);
     await tapVisible(tester, find.text('Ver planes de suscripción'));
-    expect(find.textContaining('Hoy pagas \$9.99'), findsOneWidget);
+    expect(find.textContaining('Hoy pagas \$9.99 USD'), findsOneWidget);
   });
 
   testWidgets('Alarma nueva guarda hora, días y voz', (tester) async {

@@ -87,7 +87,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             Expanded(
               child: _planCard(
                 name: 'MENSUAL',
-                amount: '\$9.99',
+                amount: '\$9.99 USD',
                 period: 'por mes',
                 note: 'Flexible',
                 active: !annual,
@@ -98,9 +98,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             Expanded(
               child: _planCard(
                 name: 'ANUAL',
-                amount: '\$49.99',
-                period: 'al año · \$4.17/mes',
-                note: 'Ahorras \$69.89 al año',
+                amount: '\$49.99 USD',
+                period: 'al año · \$4.17 USD/mes',
+                note: 'Ahorras \$69.89 USD al año',
                 active: annual,
                 onTap: () => setState(() => annual = true),
               ),

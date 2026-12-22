@@ -130,6 +130,8 @@ class _BootstrapState extends State<Bootstrap> {
     '/codes/count',
     '/codes/integrate',
     '/plans',
+    '/bienestar',
+    '/bienestar/reservas',
     '/mirror',
     '/mirror/affirmations',
     '/chakras',

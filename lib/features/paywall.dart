@@ -217,10 +217,10 @@ class _PaywallOfferScreenState extends State<PaywallOfferScreen> {
   String get plan => showOneTime ? 'unico' : subscriptionPlan;
   late bool showOneTime = widget.showOneTime || widget.initialPlan == 'unico';
 
-  String get annualPrice => widget.variantB ? '\$39.99' : '\$49.99';
+  String get annualPrice => widget.variantB ? '\$39.99 USD' : '\$49.99 USD';
   String get annualPer => widget.variantB
-      ? '≈ \$0.11 al día · \$3.33/mes'
-      : '≈ \$0.14 al día · \$4.17/mes';
+      ? '≈ \$3.33 USD al mes'
+      : '≈ \$4.17 USD al mes';
   String get annualBadge => widget.variantB ? 'AHORRA 67 %' : 'AHORRA 58 %';
 
   String get ctaLabel => switch (plan) {
@@ -230,8 +230,8 @@ class _PaywallOfferScreenState extends State<PaywallOfferScreen> {
   };
 
   String get calmLine => switch (plan) {
-    'mensual' => 'Hoy pagas \$9.99. Se renueva cada mes.',
-    'unico' => 'Hoy pagas \$129.99. Un solo pago, sin renovación automática.',
+    'mensual' => 'Hoy pagas \$9.99 USD. Se renueva cada mes.',
+    'unico' => 'Hoy pagas \$129.99 USD. Un solo pago, sin renovación automática.',
     _ => 'Hoy pagas $annualPrice por el año completo.',
   };
 
@@ -377,7 +377,7 @@ class _PaywallOfferScreenState extends State<PaywallOfferScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -385,7 +385,7 @@ class _PaywallOfferScreenState extends State<PaywallOfferScreen> {
                   _PlanCard(
                     title: 'Para siempre',
                     detail: 'Un solo pago',
-                    price: '\$129.99',
+                    price: '\$129.99 USD',
                     period: 'único',
                     image: 'entry_once',
                     selected: true,
@@ -409,7 +409,7 @@ class _PaywallOfferScreenState extends State<PaywallOfferScreen> {
                   _PlanCard(
                     title: 'Mensual',
                     detail: 'Sin compromiso anual',
-                    price: '\$9.99',
+                    price: '\$9.99 USD',
                     period: '/ mes',
                     image: monthlyArt,
                     selected: plan == 'mensual',
@@ -697,11 +697,11 @@ class PaywallAnnualDetailScreen extends StatelessWidget {
   final Preferences preferences;
   final bool variantB;
 
-  String get price => variantB ? '\$39.99' : '\$49.99';
+  String get price => variantB ? '\$39.99 USD' : '\$49.99 USD';
   String get hero => variantB ? 'entry_detail_b' : 'entry_detail';
   String get note => variantB
-      ? 'Como un café de \$3.33 al mes.\nRenovación automática: \$39.99 al año.'
-      : 'Equivale a \$4.17 al mes.\nRenovación automática: \$49.99 al año.';
+      ? 'Como un café de \$3.33 USD al mes.\nRenovación automática: \$39.99 USD al año.'
+      : 'Equivale a \$4.17 USD al mes.\nRenovación automática: \$49.99 USD al año.';
 
   @override
   Widget build(BuildContext context) => _PwFrame(
@@ -1035,7 +1035,7 @@ class PaywallReturnScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: (MediaQuery.sizeOf(context).height * .15).clamp(90, 150),
+            height: (MediaQuery.sizeOf(context).height * .13).clamp(80, 132),
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -1084,7 +1084,7 @@ class PaywallReturnScreen extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -1131,9 +1131,9 @@ class PaywallReturnScreen extends StatelessWidget {
                     height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
                 Container(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(22),
                     border: Border.all(
@@ -1177,7 +1177,7 @@ class PaywallReturnScreen extends StatelessWidget {
                               crossAxisAlignment: WrapCrossAlignment.end,
                               children: [
                                 Text(
-                                  'Antes \$49.99',
+                                  'Antes \$49.99 USD',
                                   style: TextStyle(
                                     color: Color(0xFFFFD49B),
                                     fontSize: 14,
@@ -1186,7 +1186,7 @@ class PaywallReturnScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '\$29.99',
+                                  '\$29.99 USD',
                                   style: TextStyle(
                                     color: _pwText,
                                     fontSize: 26,
@@ -1198,7 +1198,7 @@ class PaywallReturnScreen extends StatelessWidget {
                             ),
                             SizedBox(height: 2),
                             Text(
-                              'Ahorras \$20 el primer año',
+                              'Ahorras \$20 USD el primer año',
                               style: TextStyle(
                                 color: Color(0xFFFFD49B),
                                 fontSize: 14,
@@ -1213,7 +1213,7 @@ class PaywallReturnScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 const Text(
-                  'Hoy pagas \$29.99. Después se renueva por \$49.99\nal año hasta que canceles en Ajustes.',
+                  'Hoy pagas \$29.99 USD. Se renueva por \$49.99 USD al año hasta que canceles en Ajustes.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Color(0xFFEADCCD),

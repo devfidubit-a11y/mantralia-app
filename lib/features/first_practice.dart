@@ -7,6 +7,7 @@ import '../core/design.dart';
 import '../core/preferences.dart';
 import 'immersive.dart' show shelfMeditations;
 import 'shell.dart';
+import 'wellness/wellness.dart';
 
 enum PracticeHomeState { first, saved, paused, next }
 
@@ -133,6 +134,7 @@ class FirstPracticeHome extends StatelessWidget {
             ],
           ),
         ),
+        const WellnessHomeLink(),
         const SectionTitle('Una pausa breve'),
         CompactLinkTile(
           icon: 'spa',

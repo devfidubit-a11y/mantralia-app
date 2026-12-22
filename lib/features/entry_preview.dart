@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/design.dart';
 import '../core/preferences.dart';
 import 'first_practice.dart';
+import 'wellness/status_preview.dart';
 
 const entryPreviewEnabled = bool.fromEnvironment('MANTRALIA_WEB_PREVIEW');
 
@@ -72,6 +73,16 @@ const _groups = <(String, List<(String, String)>)>[
     ],
   ),
   (
+    'Bienestar en Bogotá',
+    [
+      ('Catálogo de Bienestar', '/bienestar'),
+      ('Solicitud pendiente · UT5zS', '/entrada/bienestar/solicitud'),
+      ('Horario aprobado · DfMxs', '/entrada/bienestar/aprobada'),
+      ('Reserva confirmada · P6UqxY', '/entrada/bienestar/reserva'),
+      ('Entrada confirmada · tpnF8', '/entrada/bienestar/entrada'),
+    ],
+  ),
+  (
     'Estados de compra · vista previa',
     [
       ('Pendiente · i11VY', '/entrada/compra-pendiente'),
@@ -90,6 +101,10 @@ final entryPreviewRoutes = {
 };
 
 Widget entryPreviewPage(String route, Preferences p) => switch (route) {
+  '/entrada/bienestar/solicitud' => const WellnessStatusPreview(WellnessStatusSample.pending),
+  '/entrada/bienestar/aprobada' => const WellnessStatusPreview(WellnessStatusSample.approved),
+  '/entrada/bienestar/reserva' => const WellnessStatusPreview(WellnessStatusSample.confirmed),
+  '/entrada/bienestar/entrada' => const WellnessStatusPreview(WellnessStatusSample.ticket),
   '/entrada/primera' => FirstPracticeHome(p, preview: PracticeHomeState.first),
   '/entrada/guardada' => FirstPracticeHome(p, preview: PracticeHomeState.saved),
   '/entrada/pausa' => FirstPracticeHome(p, preview: PracticeHomeState.paused),

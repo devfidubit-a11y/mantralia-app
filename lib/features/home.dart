@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../core/content.dart';
 import '../core/design.dart';
 import '../core/preferences.dart';
+import 'wellness/wellness.dart';
 
 const _methodTiles = [
   ('Método Silva', '10 prácticas', 'psychology', '/silva'),
@@ -38,24 +38,7 @@ class HomeContent extends StatelessWidget {
           narrow: narrow,
           onStart: () => Navigator.pushNamed(context, '/wishes'),
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 5,
-          children: [
-            const SectionTitle('Para ti'),
-            CompactLinkTile(
-              icon: 'graphic_eq',
-              title: 'Afirmación de prosperidad',
-              subtitle: '8 min · Lectura guiada',
-              showArrow: true,
-              onTap: () => Navigator.pushNamed(
-                context,
-                '/player',
-                arguments: practiceById('afirmacion'),
-              ),
-            ),
-          ],
-        ),
+        const WellnessHomeLink(),
         _Metrics(
           streak: streak,
           minutes: minutes,

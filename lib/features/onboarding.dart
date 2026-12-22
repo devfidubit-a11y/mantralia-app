@@ -1034,15 +1034,15 @@ class _OnboardingPaywallScreenState extends State<OnboardingPaywallScreen> {
         _planTile(
           title: 'Mensual',
           note: 'Cancela cuando quieras',
-          price: '\$9.99',
+          price: '\$9.99 USD',
           period: '/ mes',
           active: !annual,
           onTap: () => setState(() => annual = false),
         ),
         _planTile(
           title: 'Anual',
-          note: '≈ \$0.14 al día · cobro anual',
-          price: '\$49.99',
+          note: '≈ \$0.14 USD al día · cobro anual',
+          price: '\$49.99 USD',
           period: '/ año',
           badge: 'AHORRA UN 58 %',
           active: annual,
@@ -1050,8 +1050,8 @@ class _OnboardingPaywallScreenState extends State<OnboardingPaywallScreen> {
         ),
         Text(
           annual
-              ? 'Hoy pagas \$49.99. Se renueva cada año hasta que canceles.'
-              : 'Hoy pagas \$9.99. Se renueva cada mes hasta que canceles.',
+              ? 'Hoy pagas \$49.99 USD. Se renueva cada año hasta que canceles.'
+              : 'Hoy pagas \$9.99 USD. Se renueva cada mes hasta que canceles.',
           style: const TextStyle(
             color: M3.muted,
             fontSize: 12,
@@ -1074,8 +1074,8 @@ class _OnboardingPaywallScreenState extends State<OnboardingPaywallScreen> {
           ),
           label: Text(
             annual
-                ? 'Ver plan anual por \$49.99'
-                : 'Ver plan mensual por \$9.99',
+                ? 'Ver plan anual por \$49.99 USD'
+                : 'Ver plan mensual por \$9.99 USD',
             textAlign: TextAlign.center,
           ),
           icon: const Icon(Icons.arrow_forward),

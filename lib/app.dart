@@ -24,6 +24,7 @@ import 'features/routines.dart';
 import 'features/shell.dart';
 import 'features/symbols.dart';
 import 'features/welcome.dart';
+import 'features/wellness/wellness.dart';
 
 class MantraliaApp extends StatelessWidget {
   const MantraliaApp({
@@ -89,6 +90,7 @@ String? _entryParent(String name) => switch (name) {
   '/checkin' => '/profile',
   '/alarm/new' => '/alarms',
   _ when name.startsWith('/checkin/') => '/profile',
+  '/bienestar/reservas' => '/bienestar',
   '/first-practice/session' => '/first-practice',
   '/onboarding/oferta' || '/onboarding/paywall' || '/onboarding/premium' =>
     '/first-practice',
@@ -169,6 +171,8 @@ Widget pageFor(String name, Object? args, MantraliaApp app) {
     '/queue' => QueueScreen(preferences: preferences, returnSelection: args == true),
     '/spin' => EmotionalSpinScreen(preferences: preferences),
     '/plans' => PlansScreen(preferences: preferences),
+    '/bienestar' => const WellnessCatalog(),
+    '/bienestar/reservas' => const WellnessReservations(),
     '/tarot' => SymbolHub(preferences: preferences, tarot: true),
     '/tarot/question' => TarotQuestionScreen(question: args is String ? args : null),
     '/tarot/card' => TarotCardScreen(question: args is String ? args : null),
