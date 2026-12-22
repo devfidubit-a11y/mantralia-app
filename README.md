@@ -17,6 +17,12 @@ SDK aislado de este proyecto: Flutter 3.47.7 y Dart 3.13.5.
 
 `MANTRALIA_FLUTTER_SDK` permite indicar otra instalación compatible. Los recursos y fuentes se incluyen localmente y conservan sus licencias.
 
+## Versiones de Android
+
+`pubspec.yaml` define la versión visible y el número de compilación en `version: X.Y.Z+N`. Para cada versión que distribuyas, incrementa `X.Y.Z` según el alcance del cambio y aumenta siempre `N`. Registra ambos valores en Git.
+
+Compila con `./tool/flutter build apk --release` para tomar ambos valores del manifiesto. La APK se genera en `build/app/outputs/flutter-apk/app-release.apk`. Nombra la copia distribuida `Mantralia-X.Y.Z.apk` y usa la etiqueta de Git `vX.Y.Z` para identificar el commit de esa versión.
+
 ## Recorridos
 
 - Splash «La realidad que quieres experimentar, ya existe» → bienvenida → primera práctica. Las visitas recurrentes abren Inicio.
