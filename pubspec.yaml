@@ -1,7 +1,7 @@
 name: mantralia
 description: Mantralia — Dark celestial (mandala3.pen)
 publish_to: none
-version: 0.2.0+2
+version: 0.3.0+8
 
 environment:
   sdk: ^3.13.5
